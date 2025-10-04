@@ -1,4 +1,4 @@
-import type { Applicant, HRAccount, EmailHistory } from './types';
+import type { Applicant, HRAccount, EmailHistory, JobPosition } from './types';
 
 export const mockApplicants: Applicant[] = [
   {
@@ -89,4 +89,13 @@ export const mockEmailHistory: EmailHistory[] = [
     subject: 'Welcome to the Team!',
     recipientsCount: 1,
   },
+];
+
+export const mockJobPositions: JobPosition[] = [
+    { id: '1', title: 'Frontend Developer' },
+    { id: '2', title: 'Backend Developer' },
+    { id: '3', title: 'UI/UX Designer' },
+    { id: '4', title: 'Project Manager' },
+    { id: '5', title: 'DevOps Engineer' },
+    { id: '6', title: 'Product Manager' },
 ];

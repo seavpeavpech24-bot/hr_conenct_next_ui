@@ -24,3 +24,8 @@ export type EmailHistory = {
   subject: string;
   recipientsCount: number;
 };
+
+export type JobPosition = {
+  id: string;
+  title: string;
+};

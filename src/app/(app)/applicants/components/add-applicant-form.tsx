@@ -16,9 +16,16 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { toast } from '@/hooks/use-toast';
 import { Upload } from 'lucide-react';
-import { Applicant } from '@/lib/types';
+import { Applicant, JobPosition } from '@/lib/types';
 
 const formSchema = z.object({
   fullName: z.string().min(2, {
@@ -28,9 +35,7 @@ const formSchema = z.object({
   phone: z.string().min(10, {
     message: 'Phone number must be at least 10 digits.',
   }),
-  jobTitle: z.string().min(2, {
-    message: 'Job title must be at least 2 characters.',
-  }),
+  jobTitle: z.string({ required_error: 'Please select a job position.' }).min(1),
   notes: z.string().optional(),
   cv: z.any().optional(),
 });
@@ -38,9 +43,10 @@ const formSchema = z.object({
 type AddApplicantFormProps = {
   onSuccess: (applicant: Applicant) => void;
   setOpen: (open: boolean) => void;
+  jobPositions: JobPosition[];
 };
 
-export function AddApplicantForm({ onSuccess, setOpen }: AddApplicantFormProps) {
+export function AddApplicantForm({ onSuccess, setOpen, jobPositions }: AddApplicantFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -121,10 +127,21 @@ export function AddApplicantForm({ onSuccess, setOpen }: AddApplicantFormProps) 
           name="jobTitle"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Job Title</FormLabel>
-              <FormControl>
-                <Input placeholder="Frontend Developer" {...field} />
-              </FormControl>
+              <FormLabel>Job Position</FormLabel>
+               <Select onValueChange={field.onChange} defaultValue={field.value}>
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a job position" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {jobPositions.map((position) => (
+                    <SelectItem key={position.id} value={position.title}>
+                      {position.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
               <FormMessage />
             </FormItem>
           )}

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState } from 'react';
-import { PlusCircle } from 'lucide-react';
+import { Briefcase, PlusCircle } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
 import { columns } from './components/columns';
-import { mockApplicants } from '@/lib/data';
+import { mockApplicants, mockJobPositions } from '@/lib/data';
 import {
   Dialog,
   DialogContent,
@@ -16,14 +16,21 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { AddApplicantForm } from './components/add-applicant-form';
-import type { Applicant } from '@/lib/types';
+import type { Applicant, JobPosition } from '@/lib/types';
+import { JobPositionsManagement } from './components/job-positions-management';
 
 export default function ApplicantsPage() {
   const [applicants, setApplicants] = useState<Applicant[]>(mockApplicants);
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [jobPositions, setJobPositions] = useState<JobPosition[]>(mockJobPositions);
+  const [isAddApplicantModalOpen, setAddApplicantModalOpen] = useState(false);
+  const [isJobPositionsModalOpen, setJobPositionsModalOpen] = useState(false);
 
   const handleAddApplicant = (newApplicant: Applicant) => {
     setApplicants((prev) => [newApplicant, ...prev]);
+  };
+  
+  const handleAddJobPosition = (newPosition: JobPosition) => {
+    setJobPositions((prev) => [...prev, newPosition]);
   };
 
   return (
@@ -35,23 +42,44 @@ export default function ApplicantsPage() {
             Manage your candidates and their application process.
           </p>
         </div>
-        <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" />
-              Add Applicant
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-2xl">
-            <DialogHeader>
-              <DialogTitle>Add New Applicant</DialogTitle>
-              <DialogDescription>
-                Fill in the details below to add a new candidate to your pipeline.
-              </DialogDescription>
-            </DialogHeader>
-            <AddApplicantForm onSuccess={handleAddApplicant} setOpen={setIsModalOpen} />
-          </DialogContent>
-        </Dialog>
+        <div className="flex gap-2">
+          <Dialog open={isJobPositionsModalOpen} onOpenChange={setJobPositionsModalOpen}>
+            <DialogTrigger asChild>
+              <Button variant="outline">
+                <Briefcase className="mr-2 h-4 w-4" />
+                Job Positions
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-3xl">
+               <JobPositionsManagement 
+                positions={jobPositions}
+                onAddPosition={handleAddJobPosition}
+               />
+            </DialogContent>
+          </Dialog>
+
+          <Dialog open={isAddApplicantModalOpen} onOpenChange={setAddApplicantModalOpen}>
+            <DialogTrigger asChild>
+              <Button>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Applicant
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-2xl">
+              <DialogHeader>
+                <DialogTitle>Add New Applicant</DialogTitle>
+                <DialogDescription>
+                  Fill in the details below to add a new candidate to your pipeline.
+                </DialogDescription>
+              </DialogHeader>
+              <AddApplicantForm 
+                onSuccess={handleAddApplicant} 
+                setOpen={setAddApplicantModalOpen}
+                jobPositions={jobPositions}
+              />
+            </DialogContent>
+          </Dialog>
+        </div>
       </div>
 
       <DataTable
