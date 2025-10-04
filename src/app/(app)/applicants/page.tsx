@@ -1,7 +1,7 @@
 'use client';
 
-import { useState } from 'react';
-import { Briefcase, PlusCircle, Trash2 } from 'lucide-react';
+import { useState, useMemo } from 'react';
+import { Briefcase, PlusCircle, Trash2, X } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { DataTable } from '@/components/data-table';
@@ -24,12 +24,19 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-  AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { AddApplicantForm } from './components/add-applicant-form';
 import type { Applicant, JobPosition } from '@/lib/types';
 import { JobPositionsManagement } from './components/job-positions-management';
 import { toast } from '@/hooks/use-toast';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Input } from '@/components/ui/input';
 
 export default function ApplicantsPage() {
   const [applicants, setApplicants] = useState<Applicant[]>(mockApplicants);
@@ -39,6 +46,10 @@ export default function ApplicantsPage() {
   const [isJobPositionsModalOpen, setJobPositionsModalOpen] = useState(false);
   const [selectedApplicant, setSelectedApplicant] = useState<Applicant | null>(null);
   const [applicantToDelete, setApplicantToDelete] = useState<string | null>(null);
+  
+  const [nameFilter, setNameFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [jobFilter, setJobFilter] = useState('all');
 
   const handleAddApplicant = (newApplicant: Applicant) => {
     setApplicants((prev) => [newApplicant, ...prev]);
@@ -85,6 +96,21 @@ export default function ApplicantsPage() {
   }
 
   const columns = getColumns(openEditModal, confirmDeleteApplicant);
+  
+  const filteredApplicants = useMemo(() => {
+    return applicants.filter(applicant => {
+      const nameMatch = applicant.fullName.toLowerCase().includes(nameFilter.toLowerCase());
+      const statusMatch = statusFilter === 'all' || applicant.status === statusFilter;
+      const jobMatch = jobFilter === 'all' || applicant.jobTitle === jobFilter;
+      return nameMatch && statusMatch && jobMatch;
+    });
+  }, [applicants, nameFilter, statusFilter, jobFilter]);
+
+  const clearFilters = () => {
+    setNameFilter('');
+    setStatusFilter('all');
+    setJobFilter('all');
+  }
 
   return (
     <div className="space-y-6">
@@ -154,12 +180,48 @@ export default function ApplicantsPage() {
            )}
         </div>
       </div>
+      
+       <div className="flex items-center gap-4 py-4">
+        <Input
+          placeholder="Filter by name..."
+          value={nameFilter}
+          onChange={(event) => setNameFilter(event.target.value)}
+          className="max-w-sm"
+        />
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Filter by status" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Statuses</SelectItem>
+                <SelectItem value="Pending">Pending</SelectItem>
+                <SelectItem value="Approved">Approved</SelectItem>
+                <SelectItem value="Rejected">Rejected</SelectItem>
+            </SelectContent>
+        </Select>
+
+        <Select value={jobFilter} onValueChange={setJobFilter}>
+            <SelectTrigger className="w-[240px]">
+                <SelectValue placeholder="Filter by job position" />
+            </SelectTrigger>
+            <SelectContent>
+                <SelectItem value="all">All Jobs</SelectItem>
+                {jobPositions.map(pos => (
+                    <SelectItem key={pos.id} value={pos.title}>{pos.title}</SelectItem>
+                ))}
+            </SelectContent>
+        </Select>
+        
+        <Button variant="ghost" onClick={clearFilters}>
+            <X className="mr-2 h-4 w-4" />
+            Clear Filters
+        </Button>
+      </div>
+
 
       <DataTable
         columns={columns}
-        data={applicants}
-        filterColumnId="fullName"
-        filterPlaceholder="Filter by name..."
+        data={filteredApplicants}
       />
 
        <AlertDialog open={!!applicantToDelete} onOpenChange={(open) => !open && setApplicantToDelete(null)}>
