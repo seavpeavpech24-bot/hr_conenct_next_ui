@@ -198,7 +198,7 @@ export default function SupportPage() {
                 <div className="flex items-center gap-3">
                     <Mail className="h-4 w-4 text-muted-foreground" />
                     <a href={mailtoLink} className="text-primary hover:underline">
-                      seavpeavpech24@gmail.com
+                      Send an Email
                     </a>
                 </div>
                 <div className="flex items-center gap-3">
