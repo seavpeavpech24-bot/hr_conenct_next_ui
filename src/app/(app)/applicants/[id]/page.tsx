@@ -34,18 +34,21 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const approvalTemplate = {
   subject: "Congratulations on Your Job Offer for {{jobTitle}}, {{name}}!",
-  body: "Dear {{name}},\n\nWe are thrilled to offer you the position of {{jobTitle}}. Your skills and experience stood out to our team, and we believe you will be a valuable asset.\n\nWe were very impressed during the interview process and are excited about the prospect of you joining our team.\n\nFurther details about your offer will be sent in a separate email. We look forward to welcoming you aboard!\n\nBest regards,\nThe Hiring Team",
+  body: "Dear {{name}},\n\nWe are thrilled to offer you the position of {{jobTitle}} at {{companyName}}. Your skills and experience stood out to our team, and we believe you will be a valuable asset.\n\nWe were very impressed during the interview process and are excited about the prospect of you joining our team.\n\nFurther details about your offer will be sent in a separate email. We look forward to welcoming you aboard!\n\nBest regards,\nThe Hiring Team at {{companyName}}",
 };
 
 const rejectionTemplate = {
   subject: "Update on Your Application for {{jobTitle}}, {{name}}",
-  body: "Dear {{name}},\n\nThank you for your interest in the {{jobTitle}} position and for taking the time to interview with our team.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the current needs of the role.\n\nThis was a difficult decision, as we met with many talented individuals. We appreciate you sharing your experience with us and wish you the best in your job search.\n\nSincerely,\nThe Hiring Team",
+  body: "Dear {{name}},\n\nThank you for your interest in the {{jobTitle}} position at {{companyName}} and for taking the time to interview with our team.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the current needs of the role.\n\nThis was a difficult decision, as we met with many talented individuals. We appreciate you sharing your experience with us and wish you the best in your job search.\n\nSincerely,\nThe Hiring Team at {{companyName}}",
 };
 
 const interviewTemplate = {
-  subject: "Invitation to Interview for {{jobTitle}}, {{name}}",
-  body: "Dear {{name}},\n\nThank you for your application for the {{jobTitle}} position. We were impressed with your background and would like to invite you for an interview to discuss your qualifications further.\n\nPlease let us know what times work best for you in the coming week. We look forward to speaking with you.\n\nBest regards,\nThe Hiring Team",
+  subject: "Invitation to Interview for {{jobTitle}}, {{name}} at {{companyName}}",
+  body: "Dear {{name}},\n\nThank you for your application for the {{jobTitle}} position at {{companyName}}. We were impressed with your background and would like to invite you for an interview to discuss your qualifications further.\n\nPlease let us know what times work best for you in the coming week. We look forward to speaking with you.\n\nBest regards,\nThe Hiring Team at {{companyName}}",
 };
+
+// For now, we'll assume a logged in user from a specific company
+const loggedInCompany = "TechCorp";
 
 export default function ApplicantDetailsPage() {
   const params = useParams();
@@ -72,8 +75,8 @@ export default function ApplicantDetailsPage() {
             template = interviewTemplate;
             break;
     }
-    setSubject(template.subject.replace('{{jobTitle}}', applicant.jobTitle).replace('{{name}}', applicant.fullName));
-    setMessage(template.body.replace(/{{name}}/g, applicant.fullName).replace(/{{jobTitle}}/g, applicant.jobTitle));
+    setSubject(template.subject.replace('{{jobTitle}}', applicant.jobTitle).replace('{{name}}', applicant.fullName).replace('{{companyName}}', loggedInCompany));
+    setMessage(template.body.replace(/{{name}}/g, applicant.fullName).replace(/{{jobTitle}}/g, applicant.jobTitle).replace(/{{companyName}}/g, loggedInCompany));
   };
   
   React.useEffect(() => {
@@ -86,7 +89,7 @@ export default function ApplicantDetailsPage() {
   }
 
   const applicantHistory = mockEmailHistory.filter(
-    (h) => h.subject.includes(applicant.jobTitle) || h.subject.includes(applicant.fullName)
+    (h) => h.subject.includes(applicant.fullName)
   );
 
   const getStatusClass = (status: Applicant['status']) => {
@@ -217,13 +220,14 @@ export default function ApplicantDetailsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Email History</CardTitle>
+                    <CardDescription>
+                        A log of all emails sent to {applicant.fullName}.
+                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <DataTable
                         columns={historyColumns}
                         data={applicantHistory}
-                        filterColumnId='subject'
-                        filterPlaceholder='Filter history...'
                     />
                 </CardContent>
             </Card>

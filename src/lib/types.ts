@@ -11,16 +11,17 @@ export type Applicant = {
 };
 
 export type HRAccount = {
-  id: string;
+  id:string;
   email: string;
   appPassword?: string;
+  companyName: string;
 };
 
 export type EmailHistory = {
   id: string;
   date: string;
   hrAccount: string;
-  type: 'Approval' | 'Rejection';
+  type: 'Approval' | 'Rejection' | 'Interview';
   subject: string;
   recipientsCount: number;
 };

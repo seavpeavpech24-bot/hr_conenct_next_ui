@@ -31,6 +31,7 @@ export const mockApplicants: Applicant[] = [
     jobTitle: 'UI/UX Designer',
     status: 'Rejected',
     notes: 'Portfolio not aligned with our style.',
+    cvUrl: 'https://example.com/cv/charlie_brown.pdf',
     cvText: 'Creative UI/UX designer with a passion for user-centered design principles and a strong background in Figma and Adobe XD.'
   },
     {
@@ -52,6 +53,7 @@ export const mockApplicants: Applicant[] = [
     jobTitle: 'DevOps Engineer',
     status: 'Approved',
     notes: 'Excellent technical skills in CI/CD and Kubernetes.',
+    cvUrl: 'https://example.com/cv/ethan_hunt.pdf',
     cvText: 'DevOps professional with expertise in containerization using Docker, orchestration with Kubernetes, and building robust CI/CD pipelines with Jenkins and GitLab CI.'
   }
 ];
@@ -59,11 +61,13 @@ export const mockApplicants: Applicant[] = [
 export const mockHRAccounts: HRAccount[] = [
   {
     id: 'hr1',
-    email: 'hr.primary@hrconnect.com',
+    email: 'hr.primary@techcorp.com',
+    companyName: 'TechCorp',
   },
   {
     id: 'hr2',
-    email: 'recruitment@hrconnect.com',
+    email: 'recruitment@innovatech.com',
+    companyName: 'Innovatech',
   },
 ];
 
@@ -71,7 +75,7 @@ export const mockEmailHistory: EmailHistory[] = [
   {
     id: 'hist1',
     date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    hrAccount: 'hr.primary@hrconnect.com',
+    hrAccount: 'hr.primary@techcorp.com',
     type: 'Rejection',
     subject: 'Update on your application for UI/UX Designer',
     recipientsCount: 1,
@@ -79,15 +83,23 @@ export const mockEmailHistory: EmailHistory[] = [
   {
     id: 'hist2',
     date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
-    hrAccount: 'recruitment@hrconnect.com',
+    hrAccount: 'recruitment@innovatech.com',
     type: 'Approval',
     subject: 'Offer for Frontend Developer Position',
+    recipientsCount: 1,
+  },
+  {
+    id: 'hist3',
+    date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+    hrAccount: 'hr.primary@techcorp.com',
+    type: 'Interview',
+    subject: 'Invitation to Interview for Backend Developer',
     recipientsCount: 1,
   },
     {
     id: 'hist3',
     date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
-    hrAccount: 'recruitment@hrconnect.com',
+    hrAccount: 'recruitment@innovatech.com',
     type: 'Approval',
     subject: 'Welcome to the Team!',
     recipientsCount: 1,

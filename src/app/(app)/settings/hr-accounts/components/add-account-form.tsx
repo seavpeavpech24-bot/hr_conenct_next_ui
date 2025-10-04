@@ -20,6 +20,9 @@ import { Info } from 'lucide-react';
 
 const formSchema = z.object({
   email: z.string().email(),
+  companyName: z.string().min(2, {
+    message: 'Company name must be at least 2 characters.',
+  }),
   appPassword: z.string().length(16, 'App Password must be exactly 16 characters long.'),
 });
 
@@ -33,6 +36,7 @@ export function AddAccountForm({ onSuccess, setOpen }: AddAccountFormProps) {
     resolver: zodResolver(formSchema),
     defaultValues: {
       email: '',
+      companyName: '',
       appPassword: '',
     },
   });
@@ -72,6 +76,19 @@ export function AddAccountForm({ onSuccess, setOpen }: AddAccountFormProps) {
                 <FormLabel>Gmail Address</FormLabel>
                 <FormControl>
                   <Input placeholder="hr.account@gmail.com" {...field} />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+           <FormField
+            control={form.control}
+            name="companyName"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Company Name</FormLabel>
+                <FormControl>
+                  <Input placeholder="Your Company Inc." {...field} />
                 </FormControl>
                 <FormMessage />
               </FormItem>

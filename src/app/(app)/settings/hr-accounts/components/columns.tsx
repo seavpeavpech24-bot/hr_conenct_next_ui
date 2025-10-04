@@ -19,6 +19,10 @@ export const columns: ColumnDef<HRAccount>[] = [
     header: 'Gmail Address',
   },
   {
+    accessorKey: 'companyName',
+    header: 'Company Name',
+  },
+  {
     accessorKey: 'appPassword',
     header: 'App Password',
     cell: () => <span className="font-mono">••••••••••••••••</span>,
