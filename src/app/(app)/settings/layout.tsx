@@ -4,7 +4,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { User, Briefcase, Lock } from 'lucide-react';
-import { Separator } from '@/components/ui/separator';
 
 const settingsNavItems = [
   {
@@ -40,25 +39,26 @@ export default function SettingsLayout({
         </p>
       </div>
 
-      <nav className="flex space-x-2 border-b">
-        {settingsNavItems.map((item) => (
-          <Link
-            key={item.name}
-            href={item.href}
-            className={cn(
-              'inline-flex items-center gap-2 py-2 px-3 text-sm font-medium transition-colors hover:bg-muted rounded-t-md',
-              pathname === item.href
-                ? 'border-b-2 border-primary'
-                : 'text-muted-foreground'
-            )}
-          >
-            <item.icon className="h-4 w-4" />
-            {item.name}
-          </Link>
-        ))}
-      </nav>
-
-      <div className="flex-1 lg:max-w-4xl">{children}</div>
+      <div className="space-y-6">
+        <nav className="flex space-x-2 border-b">
+            {settingsNavItems.map((item) => (
+            <Link
+                key={item.name}
+                href={item.href}
+                className={cn(
+                'inline-flex items-center gap-2 py-2 px-3 text-sm font-medium transition-colors hover:bg-muted rounded-t-md',
+                pathname === item.href
+                    ? 'border-b-2 border-primary'
+                    : 'text-muted-foreground'
+                )}
+            >
+                <item.icon className="h-4 w-4" />
+                {item.name}
+            </Link>
+            ))}
+        </nav>
+        <div className="flex-1 lg:max-w-4xl">{children}</div>
+      </div>
       
     </div>
   );
