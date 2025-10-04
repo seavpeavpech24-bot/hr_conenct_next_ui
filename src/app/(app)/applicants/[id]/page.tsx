@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
-import { mockApplicants, mockEmailHistory, mockHRAccounts } from '@/lib/data';
+import { mockApplicants, mockEmailHistory } from '@/lib/data';
 import { Applicant, EmailHistory } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -27,13 +27,6 @@ import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
 import { DataTable } from '@/components/data-table';
 import { columns as historyColumns } from '@/app/(app)/history/components/columns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -174,19 +167,6 @@ export default function ApplicantDetailsPage() {
                                 <TabsContent value="rejection" />
 
                                 <div className="mt-4 space-y-4">
-                                    <div className="space-y-2">
-                                        <Label htmlFor="hr-account">From (HR Account)</Label>
-                                        <Select>
-                                        <SelectTrigger id="hr-account">
-                                            <SelectValue placeholder="Select an HR account" />
-                                        </SelectTrigger>
-                                        <SelectContent>
-                                            {mockHRAccounts.map(acc => (
-                                            <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
-                                            ))}
-                                        </SelectContent>
-                                        </Select>
-                                    </div>
                                     <div className="space-y-2">
                                         <Label htmlFor="subject">Subject</Label>
                                         <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />

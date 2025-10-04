@@ -13,14 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
-import { mockApplicants, mockHRAccounts } from '@/lib/data';
+import { mockApplicants } from '@/lib/data';
 import { MultiSelect, type MultiSelectItem } from './components/multi-select';
 import { Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
@@ -104,19 +97,6 @@ export default function MessagesPage() {
               <CardTitle>Compose Message</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="hr-account">From (HR Account)</Label>
-                <Select>
-                  <SelectTrigger id="hr-account">
-                    <SelectValue placeholder="Select an HR account" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {mockHRAccounts.map(acc => (
-                      <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
                <div className="space-y-2">
                 <Label htmlFor="applicants">To (Applicants)</Label>
                 <MultiSelect
