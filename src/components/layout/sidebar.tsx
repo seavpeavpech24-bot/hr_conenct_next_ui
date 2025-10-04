@@ -20,6 +20,7 @@ import {
   History,
   Settings,
   LogOut,
+  HelpCircle
 } from 'lucide-react';
 import { Button } from '../ui/button';
 
@@ -77,6 +78,18 @@ export function AppSidebar() {
                 <Link href="/settings/profile">
                   <Settings />
                   <span>Settings</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith('/support')}
+                tooltip="Support"
+              >
+                <Link href="/support">
+                  <HelpCircle />
+                  <span>Support</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
