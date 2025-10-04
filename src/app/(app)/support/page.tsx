@@ -6,9 +6,9 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { HelpCircle, UserPlus, Send, Settings, KeyRound } from 'lucide-react';
+import { HelpCircle, UserPlus, Send, Settings, KeyRound, LifeBuoy } from 'lucide-react';
 import Link from 'next/link';
 
 const faqItems = [
@@ -154,7 +154,7 @@ export default function SupportPage() {
           </Card>
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 space-y-8">
           <Card>
             <CardHeader>
               <CardTitle>Frequently Asked Questions</CardTitle>
@@ -170,6 +170,25 @@ export default function SupportPage() {
                   </AccordionItem>
                 ))}
               </Accordion>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <LifeBuoy />
+                Need Extra Help?
+              </CardTitle>
+              <CardDescription>
+                Contact the developer for personalized support.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Alert>
+                <AlertTitle>Support Fee</AlertTitle>
+                <AlertDescription>
+                  For personalized support or to report a bug, please note that a fee of <strong>$5</strong> will be charged for this service.
+                </AlertDescription>
+              </Alert>
             </CardContent>
           </Card>
         </div>
