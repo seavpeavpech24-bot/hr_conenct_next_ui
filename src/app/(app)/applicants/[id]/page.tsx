@@ -103,8 +103,8 @@ export default function ApplicantDetailsPage() {
         </div>
       </div>
       
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-1 space-y-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+        <div className="lg:col-span-3 space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle>Applicant Information</CardTitle>
@@ -153,6 +153,49 @@ export default function ApplicantDetailsPage() {
                 </CardContent>
             </Card>
 
+            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
+                <TabsList className="grid w-full grid-cols-2">
+                    <TabsTrigger value="approval">Approval</TabsTrigger>
+                    <TabsTrigger value="rejection">Rejection</TabsTrigger>
+                </TabsList>
+                <TabsContent value="approval" />
+                <TabsContent value="rejection" />
+
+                <Card className="mt-4">
+                    <CardHeader>
+                    <CardTitle>Send Message</CardTitle>
+                    <CardDescription>Send a direct message to {applicant.fullName}.</CardDescription>
+                    </CardHeader>
+                    <CardContent className="space-y-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="hr-account">From (HR Account)</Label>
+                        <Select>
+                        <SelectTrigger id="hr-account">
+                            <SelectValue placeholder="Select an HR account" />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {mockHRAccounts.map(acc => (
+                            <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
+                            ))}
+                        </SelectContent>
+                        </Select>
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="subject">Subject</Label>
+                        <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="message">Message</Label>
+                        <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} rows={12} className="min-h-[250px]" />
+                    </div>
+                    <Button className="w-full" onClick={handleSend}>
+                        <Send className="mr-2 h-4 w-4" />
+                        Send Message to {applicant.fullName}
+                    </Button>
+                    </CardContent>
+                </Card>
+            </Tabs>
+
             <Card>
                 <CardHeader>
                     <CardTitle>Email History</CardTitle>
@@ -166,51 +209,6 @@ export default function ApplicantDetailsPage() {
                     />
                 </CardContent>
             </Card>
-        </div>
-
-        <div className="lg:col-span-2">
-           <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
-            <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="approval">Approval</TabsTrigger>
-                <TabsTrigger value="rejection">Rejection</TabsTrigger>
-            </TabsList>
-            <TabsContent value="approval" />
-            <TabsContent value="rejection" />
-
-            <Card className="mt-4">
-                <CardHeader>
-                <CardTitle>Send Message</CardTitle>
-                <CardDescription>Send a direct message to {applicant.fullName}.</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-4">
-                <div className="space-y-2">
-                    <Label htmlFor="hr-account">From (HR Account)</Label>
-                    <Select>
-                    <SelectTrigger id="hr-account">
-                        <SelectValue placeholder="Select an HR account" />
-                    </SelectTrigger>
-                    <SelectContent>
-                        {mockHRAccounts.map(acc => (
-                        <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
-                        ))}
-                    </SelectContent>
-                    </Select>
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="subject">Subject</Label>
-                    <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
-                </div>
-                <div className="space-y-2">
-                    <Label htmlFor="message">Message</Label>
-                    <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} rows={12} className="min-h-[250px]" />
-                </div>
-                <Button className="w-full" onClick={handleSend}>
-                    <Send className="mr-2 h-4 w-4" />
-                    Send Message to {applicant.fullName}
-                </Button>
-                </CardContent>
-            </Card>
-            </Tabs>
         </div>
       </div>
     </div>
