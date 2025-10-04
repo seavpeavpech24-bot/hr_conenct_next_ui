@@ -1,10 +1,24 @@
 'use client';
 
+import { useState } from 'react';
 import { DataTable } from '@/components/data-table';
 import { columns } from './components/columns';
 import { mockEmailHistory } from '@/lib/data';
+import { EmailHistory } from '@/lib/types';
+import { HistoryDetailsModal } from './components/history-details-modal';
 
 export default function HistoryPage() {
+  const [selectedHistory, setSelectedHistory] = useState<EmailHistory | null>(null);
+
+  const handleRowClick = (row: EmailHistory) => {
+    setSelectedHistory(row);
+  };
+
+  const handleCloseModal = () => {
+    setSelectedHistory(null);
+  };
+
+
   return (
     <div className="space-y-6">
       <div>
@@ -19,7 +33,16 @@ export default function HistoryPage() {
         data={mockEmailHistory}
         filterColumnId="subject"
         filterPlaceholder="Filter by subject..."
+        onRowClick={handleRowClick}
       />
+
+      {selectedHistory && (
+        <HistoryDetailsModal
+            historyItem={selectedHistory}
+            isOpen={!!selectedHistory}
+            onClose={handleCloseModal}
+        />
+      )}
     </div>
   );
 }

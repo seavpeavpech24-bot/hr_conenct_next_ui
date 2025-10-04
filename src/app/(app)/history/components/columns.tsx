@@ -24,10 +24,10 @@ export const columns: ColumnDef<EmailHistory>[] = [
         const type = row.getValue('type') as EmailHistory['type'];
         const getBadgeClass = () => {
             switch(type) {
-                case 'Approval': return 'bg-green-500/80';
-                case 'Rejection': return 'bg-red-500/80';
-                case 'Interview': return 'bg-blue-500/80';
-                default: return 'bg-gray-500/80';
+                case 'Approval': return 'bg-green-500/80 text-primary-foreground';
+                case 'Rejection': return 'bg-red-500/80 text-primary-foreground';
+                case 'Interview': return 'bg-blue-500/80 text-primary-foreground';
+                default: return 'bg-gray-500/80 text-primary-foreground';
             }
         }
         return <Badge className={getBadgeClass()}>{type}</Badge>
