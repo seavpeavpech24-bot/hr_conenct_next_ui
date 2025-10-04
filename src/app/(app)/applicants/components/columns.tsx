@@ -26,21 +26,23 @@ export const getColumns = (
     header: 'Status',
     cell: ({ row }) => {
       const status = row.getValue('status') as Applicant['status'];
-      const variant: 'default' | 'secondary' | 'destructive' =
-        status === 'Approved'
-          ? 'default'
-          : status === 'Pending'
-          ? 'secondary'
-          : 'destructive';
+      
+      const getStatusClass = () => {
+        switch (status) {
+          case 'Approved':
+            return 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20';
+          case 'Pending':
+            return 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 border-yellow-500/20';
+          case 'Rejected':
+            return 'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-500/20';
+          case 'Interviewing':
+            return 'bg-blue-500/20 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 border-blue-500/20';
+          default:
+            return 'bg-gray-500/20 text-gray-700 dark:bg-gray-500/10 dark:text-gray-400 border-gray-500/20'
+        }
+      }
 
-      const statusClass =
-        status === 'Approved'
-          ? 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20'
-          : status === 'Pending'
-          ? 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 border-yellow-500/20'
-          : 'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-500/20';
-
-      return <Badge variant="outline" className={statusClass}>{status}</Badge>;
+      return <Badge variant="outline" className={getStatusClass()}>{status}</Badge>;
     },
   },
   {

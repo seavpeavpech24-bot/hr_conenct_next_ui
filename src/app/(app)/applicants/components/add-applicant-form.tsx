@@ -37,7 +37,7 @@ const formSchema = z.object({
     message: 'Phone number must be at least 10 digits.',
   }),
   jobTitle: z.string({ required_error: 'Please select a job position.' }).min(1),
-  status: z.enum(['Pending', 'Approved', 'Rejected']),
+  status: z.enum(['Pending', 'Approved', 'Rejected', 'Interviewing']),
   notes: z.string().optional(),
   cv: z.any().optional(),
 });
@@ -173,6 +173,7 @@ export function AddApplicantForm({ applicantToEdit, onSuccess, setOpen, jobPosit
                   </FormControl>
                   <SelectContent>
                     <SelectItem value="Pending">Pending</SelectItem>
+                    <SelectItem value="Interviewing">Interviewing</SelectItem>
                     <SelectItem value="Approved">Approved</SelectItem>
                     <SelectItem value="Rejected">Rejected</SelectItem>
                   </SelectContent>

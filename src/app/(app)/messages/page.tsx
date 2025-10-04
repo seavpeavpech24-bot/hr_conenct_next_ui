@@ -13,10 +13,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { mockApplicants } from '@/lib/data';
+import { useApplicants } from '../applicants/page';
 import { MultiSelect, type MultiSelectItem } from './components/multi-select';
 import { Send } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
+import { ApplicantStatus } from '@/lib/types';
 
 const approvalTemplate = {
   subject: "Congratulations on Your Job Offer!",
@@ -36,17 +37,22 @@ const interviewTemplate = {
 // For now, we'll assume a logged in user from a specific company
 const loggedInCompany = "TechCorp";
 
+type MessageTab = 'approval' | 'rejection' | 'interview';
+
 export default function MessagesPage() {
+  const { applicants, updateApplicantStatus } = useApplicants();
   const [subject, setSubject] = React.useState('');
   const [message, setMessage] = React.useState('');
   const [selectedApplicants, setSelectedApplicants] = React.useState<string[]>([]);
+  const [activeTab, setActiveTab] = React.useState<MessageTab>('approval');
 
-  const applicantOptions: MultiSelectItem[] = mockApplicants.map(a => ({
+  const applicantOptions: MultiSelectItem[] = applicants.map(a => ({
     value: a.id,
-    label: a.fullName,
+    label: `${a.fullName} - ${a.jobTitle} - ${a.status}`,
   }));
 
-  const handleTabChange = (tab: 'approval' | 'rejection' | 'interview') => {
+  const handleTabChange = (tab: MessageTab) => {
+    setActiveTab(tab);
     let template;
     switch (tab) {
         case 'approval':
@@ -69,7 +75,7 @@ export default function MessagesPage() {
   
   const getPreview = () => {
     if (selectedApplicants.length === 0) return message.replace(/{{companyName}}/g, loggedInCompany);
-    const applicant = mockApplicants.find(a => a.id === selectedApplicants[0]);
+    const applicant = applicants.find(a => a.id === selectedApplicants[0]);
     if (!applicant) return message.replace(/{{companyName}}/g, loggedInCompany);
 
     return message
@@ -87,10 +93,27 @@ export default function MessagesPage() {
       });
       return;
     }
+
+    let newStatus: ApplicantStatus | undefined;
+    switch (activeTab) {
+      case 'approval':
+        newStatus = 'Approved';
+        break;
+      case 'rejection':
+        newStatus = 'Rejected';
+        break;
+      case 'interview':
+        newStatus = 'Interviewing';
+        break;
+    }
+
+    if (newStatus) {
+      updateApplicantStatus(selectedApplicants, newStatus);
+    }
     
     toast({
       title: 'Messages Sent (Mock)',
-      description: `Your message has been "sent" to ${selectedApplicants.length} applicant(s).`,
+      description: `Your message has been "sent" to ${selectedApplicants.length} applicant(s) and their status has been updated.`,
     });
   }
 
@@ -104,7 +127,7 @@ export default function MessagesPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection' | 'interview')}>
+        <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as MessageTab)}>
           <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="approval">Approval</TabsTrigger>
             <TabsTrigger value="rejection">Rejection</TabsTrigger>
@@ -154,8 +177,8 @@ export default function MessagesPage() {
           <CardContent>
             <div className="p-4 border rounded-lg bg-muted/20 space-y-4">
               <div className="space-y-1">
-                 <p className="text-sm font-semibold">{subject.replace(/{{jobTitle}}/g, selectedApplicants.length > 0 ? (mockApplicants.find(a => a.id === selectedApplicants[0])?.jobTitle || 'the Position') : 'the Position')}</p>
-                 <p className="text-sm text-muted-foreground">To: {selectedApplicants.length > 0 ? (mockApplicants.find(a => a.id === selectedApplicants[0])?.email || '') : ''}</p>
+                 <p className="text-sm font-semibold">{subject.replace(/{{jobTitle}}/g, selectedApplicants.length > 0 ? (applicants.find(a => a.id === selectedApplicants[0])?.jobTitle || 'the Position') : 'the Position')}</p>
+                 <p className="text-sm text-muted-foreground">To: {selectedApplicants.length > 0 ? (applicants.find(a => a.id === selectedApplicants[0])?.email || '') : ''}</p>
               </div>
               <div className="border-t pt-4">
                 <p className="whitespace-pre-wrap text-sm">{getPreview()}</p>

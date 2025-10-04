@@ -1,10 +1,12 @@
+export type ApplicantStatus = 'Pending' | 'Approved' | 'Rejected' | 'Interviewing';
+
 export type Applicant = {
   id: string;
   fullName: string;
   email: string;
   phone: string;
   jobTitle: string;
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: ApplicantStatus;
   notes: string;
   cvUrl?: string;
   cvText?: string;

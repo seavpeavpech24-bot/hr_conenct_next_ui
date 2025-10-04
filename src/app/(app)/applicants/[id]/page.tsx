@@ -2,13 +2,12 @@
 
 import * as React from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
-import { mockApplicants, mockEmailHistory } from '@/lib/data';
-import { Applicant, EmailHistory } from '@/lib/types';
+import { useApplicants } from '../page';
+import { EmailHistory } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
-  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -30,6 +29,7 @@ import { toast } from '@/hooks/use-toast';
 import { DataTable } from '@/components/data-table';
 import { columns as historyColumns } from '@/app/(app)/history/components/columns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { mockEmailHistory } from '@/lib/data';
 
 
 const approvalTemplate = {
@@ -53,15 +53,17 @@ const loggedInCompany = "TechCorp";
 export default function ApplicantDetailsPage() {
   const params = useParams();
   const router = useRouter();
+  const { applicants } = useApplicants();
   const id = params.id as string;
   
   const [isMessageModalOpen, setMessageModalOpen] = React.useState(false);
   const [subject, setSubject] = React.useState('');
   const [message, setMessage] = React.useState('');
 
-  const applicant = mockApplicants.find((a) => a.id === id);
+  const applicant = applicants.find((a) => a.id === id);
 
-  const handleTabChange = (tab: 'approval' | 'rejection' | 'interview') => {
+  type MessageTemplate = 'approval' | 'rejection' | 'interview';
+  const handleTabChange = (tab: MessageTemplate) => {
     if (!applicant) return;
     let template;
     switch (tab) {
@@ -80,7 +82,9 @@ export default function ApplicantDetailsPage() {
   };
   
   React.useEffect(() => {
-    handleTabChange('approval');
+    if (applicant) {
+        handleTabChange('approval');
+    }
   }, [applicant]);
 
 
@@ -100,6 +104,8 @@ export default function ApplicantDetailsPage() {
         return 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 border-yellow-500/20';
       case 'Rejected':
         return 'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-500/20';
+      case 'Interviewing':
+        return 'bg-blue-500/20 text-blue-700 dark:bg-blue-500/10 dark:text-blue-400 border-blue-500/20';
     }
   };
 
@@ -177,7 +183,7 @@ export default function ApplicantDetailsPage() {
                                     Compose and send a direct message. Select a template or write a custom one.
                                 </DialogDescription>
                             </DialogHeader>
-                            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection' | 'interview')}>
+                            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as MessageTemplate)}>
                                 <TabsList className="grid w-full grid-cols-3">
                                     <TabsTrigger value="approval">Approval Template</TabsTrigger>
                                     <TabsTrigger value="rejection">Rejection Template</TabsTrigger>
