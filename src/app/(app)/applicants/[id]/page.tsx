@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { useParams, notFound, useRouter } from 'next/navigation';
-import { useApplicants } from '../page';
+import { useApplicants } from '../components/applicants-provider';
 import { EmailHistory } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import {
@@ -10,6 +10,7 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from '@/components/ui/card';
 import {
   Dialog,

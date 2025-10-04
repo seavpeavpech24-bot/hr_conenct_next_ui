@@ -7,7 +7,7 @@ import {
   SidebarProvider,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { ApplicantsProvider } from './applicants/page';
+import { ApplicantsProvider } from '@/app/(app)/applicants/components/applicants-provider';
 
 function Layout({ children }: { children: React.ReactNode }) {
     return (

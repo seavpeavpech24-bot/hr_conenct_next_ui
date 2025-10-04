@@ -26,7 +26,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { AddApplicantForm } from './components/add-applicant-form';
-import type { Applicant, JobPosition, ApplicantStatus } from '@/lib/types';
+import type { Applicant, JobPosition } from '@/lib/types';
 import { JobPositionsManagement } from './components/job-positions-management';
 import { toast } from '@/hooks/use-toast';
 import {
@@ -37,43 +37,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-
-// Create a context to share applicants and their setters
-type ApplicantsContextType = {
-  applicants: Applicant[];
-  setApplicants: React.Dispatch<React.SetStateAction<Applicant[]>>;
-  updateApplicantStatus: (applicantIds: string[], status: ApplicantStatus) => void;
-};
-
-const ApplicantsContext = createContext<ApplicantsContextType | null>(null);
-
-export const useApplicants = () => {
-  const context = useContext(ApplicantsContext);
-  if (!context) {
-    throw new Error('useApplicants must be used within an ApplicantsProvider');
-  }
-  return context;
-};
-
-function ApplicantsProvider({ children }: { children: React.ReactNode }) {
-  const [applicants, setApplicants] = useState<Applicant[]>(mockApplicants);
-
-  const updateApplicantStatus = (applicantIds: string[], status: ApplicantStatus) => {
-    setApplicants(prev => 
-        prev.map(app => 
-            applicantIds.includes(app.id) ? { ...app, status } : app
-        )
-    );
-  };
-
-  const value = { applicants, setApplicants, updateApplicantStatus };
-
-  return (
-    <ApplicantsContext.Provider value={value}>
-      {children}
-    </ApplicantsContext.Provider>
-  );
-}
+import { useApplicants, ApplicantsProvider } from './components/applicants-provider';
 
 function ApplicantsView() {
     const { applicants, setApplicants } = useApplicants();
@@ -287,8 +251,7 @@ function ApplicantsView() {
 
 export default function ApplicantsPage() {
     return (
-        <ApplicantsProvider>
-            <ApplicantsView />
-        </ApplicantsProvider>
+        // The ApplicantsProvider is not used here because it is in the root layout
+        <ApplicantsView />
     )
 }
