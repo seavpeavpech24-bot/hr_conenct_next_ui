@@ -18,6 +18,7 @@ import {
 import { AddApplicantForm } from './components/add-applicant-form';
 import type { Applicant, JobPosition } from '@/lib/types';
 import { JobPositionsManagement } from './components/job-positions-management';
+import { toast } from '@/hooks/use-toast';
 
 export default function ApplicantsPage() {
   const [applicants, setApplicants] = useState<Applicant[]>(mockApplicants);
@@ -32,6 +33,15 @@ export default function ApplicantsPage() {
   const handleAddJobPosition = (newPosition: JobPosition) => {
     setJobPositions((prev) => [...prev, newPosition]);
   };
+  
+  const handleDeleteJobPosition = (positionId: string) => {
+    setJobPositions((prev) => prev.filter(p => p.id !== positionId));
+    toast({
+      title: 'Position Deleted',
+      description: 'The job position has been removed.',
+    });
+  };
+
 
   return (
     <div className="space-y-6">
@@ -54,6 +64,7 @@ export default function ApplicantsPage() {
                <JobPositionsManagement 
                 positions={jobPositions}
                 onAddPosition={handleAddJobPosition}
+                onDeletePosition={handleDeleteJobPosition}
                />
             </DialogContent>
           </Dialog>

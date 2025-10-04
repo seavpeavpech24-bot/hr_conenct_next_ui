@@ -22,6 +22,18 @@ import {
 } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { Trash2 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@/components/ui/alert-dialog';
 
 const formSchema = z.object({
   title: z.string().min(2, {
@@ -32,9 +44,10 @@ const formSchema = z.object({
 type JobPositionsManagementProps = {
   positions: JobPosition[];
   onAddPosition: (position: JobPosition) => void;
+  onDeletePosition: (positionId: string) => void;
 };
 
-export function JobPositionsManagement({ positions, onAddPosition }: JobPositionsManagementProps) {
+export function JobPositionsManagement({ positions, onAddPosition, onDeletePosition }: JobPositionsManagementProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -71,8 +84,34 @@ export function JobPositionsManagement({ positions, onAddPosition }: JobPosition
                 <div className="space-y-2 pr-4">
                     {positions.length > 0 ? (
                         positions.map(pos => (
-                            <div key={pos.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 text-sm">
+                            <div key={pos.id} className="flex items-center justify-between p-2 rounded-md bg-muted/50 text-sm group">
                                 <span>{pos.title}</span>
+                                <AlertDialog>
+                                  <AlertDialogTrigger asChild>
+                                      <Button variant="ghost" size="icon" className="h-7 w-7 text-muted-foreground hover:text-destructive opacity-0 group-hover:opacity-100 transition-opacity">
+                                        <Trash2 className="h-4 w-4" />
+                                      </Button>
+                                  </AlertDialogTrigger>
+                                  <AlertDialogContent>
+                                    <AlertDialogHeader>
+                                      <AlertDialogTitle>Are you sure?</AlertDialogTitle>
+                                      <AlertDialogDescription>
+                                        This action cannot be undone. This will permanently delete the
+                                        <span className="font-semibold"> "{pos.title}" </span> 
+                                        position.
+                                      </AlertDialogDescription>
+                                    </AlertDialogHeader>
+                                    <AlertDialogFooter>
+                                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                                      <AlertDialogAction
+                                        onClick={() => onDeletePosition(pos.id)}
+                                        className="bg-destructive hover:bg-destructive/90 text-destructive-foreground"
+                                      >
+                                        Delete
+                                      </AlertDialogAction>
+                                    </AlertDialogFooter>
+                                  </AlertDialogContent>
+                                </AlertDialog>
                             </div>
                         ))
                     ) : (
