@@ -106,7 +106,7 @@ export default function SupportPage() {
                         Under "How you sign in to Google," select <strong>2-Step Verification</strong>. You may need to sign in again. If you don't have it enabled, you must enable it first.
                     </li>
                      <li>
-                        Scroll to the bottom and click on <strong>App passwords</strong>.
+                        Once 2-Step Verification is on, go back to the Security page. Search for <strong>"App passwords"</strong> using the search bar at the top of the page, or find it under the "How you sign in to Google" section.
                     </li>
                     <li>
                         Click <strong>Select app</strong> and choose "Other (Custom name)".
