@@ -9,6 +9,7 @@ export const mockApplicants: Applicant[] = [
     jobTitle: 'Frontend Developer',
     status: 'Approved',
     notes: 'Strong portfolio, great interview.',
+    cvUrl: 'https://example.com/cv/alice_johnson.pdf',
     cvText: 'Experienced Frontend Developer with 5 years in React and Next.js. Skilled in Tailwind CSS and TypeScript.'
   },
   {
@@ -19,6 +20,7 @@ export const mockApplicants: Applicant[] = [
     jobTitle: 'Backend Developer',
     status: 'Pending',
     notes: 'Needs second interview.',
+    cvUrl: 'https://example.com/cv/bob_williams.pdf',
     cvText: 'Backend engineer specializing in Node.js, Python, and cloud infrastructure on AWS and GCP.'
   },
   {
@@ -39,6 +41,7 @@ export const mockApplicants: Applicant[] = [
     jobTitle: 'Project Manager',
     status: 'Pending',
     notes: 'Good experience, checking references.',
+    cvUrl: 'https://example.com/cv/diana_prince.pdf',
     cvText: 'Certified Project Manager (PMP) with over 8 years of experience leading cross-functional teams to deliver complex projects on time and within budget.'
   },
   {

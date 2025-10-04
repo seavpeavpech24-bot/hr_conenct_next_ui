@@ -12,6 +12,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Send, FileText, User, Briefcase, Mail, Phone, StickyNote } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
@@ -32,12 +40,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 
 const approvalTemplate = {
-  subject: "Congratulations on Your Job Offer at HR Connect!",
+  subject: "Congratulations on Your Job Offer for {{jobTitle}} at HR Connect, {{name}}!",
   body: "Dear {{name}},\n\nWe are thrilled to offer you the position of {{jobTitle}} at HR Connect. Your skills and experience stood out to our team, and we believe you will be a valuable asset.\n\nWe were very impressed during the interview process and are excited about the prospect of you joining our team.\n\nFurther details about your offer will be sent in a separate email. We look forward to welcoming you aboard!\n\nBest regards,\nThe HR Connect Team",
 };
 
 const rejectionTemplate = {
-  subject: "Update on Your Application for {{jobTitle}}",
+  subject: "Update on Your Application for {{jobTitle}}, {{name}}",
   body: "Dear {{name}},\n\nThank you for your interest in the {{jobTitle}} position at HR Connect and for taking the time to interview with our team.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the current needs of the role.\n\nThis was a difficult decision, as we met with many talented individuals. We appreciate you sharing your experience with us and wish you the best in your job search.\n\nSincerely,\nThe HR Connect Team",
 };
 
@@ -45,7 +53,8 @@ export default function ApplicantDetailsPage() {
   const params = useParams();
   const router = useRouter();
   const id = params.id as string;
-
+  
+  const [isMessageModalOpen, setMessageModalOpen] = React.useState(false);
   const [subject, setSubject] = React.useState('');
   const [message, setMessage] = React.useState('');
 
@@ -54,7 +63,7 @@ export default function ApplicantDetailsPage() {
   const handleTabChange = (tab: 'approval' | 'rejection') => {
     if (!applicant) return;
     const template = tab === 'approval' ? approvalTemplate : rejectionTemplate;
-    setSubject(template.subject.replace(/{{jobTitle}}/g, applicant.jobTitle));
+    setSubject(template.subject.replace('{{jobTitle}}', applicant.jobTitle).replace('{{name}}', applicant.fullName));
     setMessage(template.body.replace(/{{name}}/g, applicant.fullName).replace(/{{jobTitle}}/g, applicant.jobTitle));
   };
   
@@ -87,6 +96,7 @@ export default function ApplicantDetailsPage() {
       title: 'Message Sent (Mock)',
       description: `Your message has been "sent" to ${applicant.fullName}.`,
     });
+    setMessageModalOpen(false);
   }
 
   return (
@@ -139,62 +149,72 @@ export default function ApplicantDetailsPage() {
                         </div>
                       </>
                     )}
-                    {applicant.cvUrl && (
-                        <>
-                        <Separator />
-                         <Button asChild className="w-full">
-                            <a href={applicant.cvUrl} target="_blank" rel="noopener noreferrer">
-                                <FileText className="mr-2 h-4 w-4" />
-                                View CV
-                            </a>
-                        </Button>
-                        </>
-                    )}
+                    <Separator />
+                    <div className="flex w-full gap-2">
+                      <Dialog open={isMessageModalOpen} onOpenChange={setMessageModalOpen}>
+                        <DialogTrigger asChild>
+                           <Button className="w-full">
+                                <Send className="mr-2 h-4 w-4" />
+                                Send Message
+                            </Button>
+                        </DialogTrigger>
+                        <DialogContent className="sm:max-w-3xl">
+                            <DialogHeader>
+                                <DialogTitle>Send Message to {applicant.fullName}</DialogTitle>
+                                <DialogDescription>
+                                    Compose and send a direct message. Select a template or write a custom one.
+                                </DialogDescription>
+                            </DialogHeader>
+                            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
+                                <TabsList className="grid w-full grid-cols-2">
+                                    <TabsTrigger value="approval">Approval Template</TabsTrigger>
+                                    <TabsTrigger value="rejection">Rejection Template</TabsTrigger>
+                                </TabsList>
+                                <TabsContent value="approval" />
+                                <TabsContent value="rejection" />
+
+                                <div className="mt-4 space-y-4">
+                                    <div className="space-y-2">
+                                        <Label htmlFor="hr-account">From (HR Account)</Label>
+                                        <Select>
+                                        <SelectTrigger id="hr-account">
+                                            <SelectValue placeholder="Select an HR account" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            {mockHRAccounts.map(acc => (
+                                            <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
+                                            ))}
+                                        </SelectContent>
+                                        </Select>
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="subject">Subject</Label>
+                                        <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
+                                    </div>
+                                    <div className="space-y-2">
+                                        <Label htmlFor="message">Message</Label>
+                                        <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} rows={12} className="min-h-[250px]" />
+                                    </div>
+                                    <Button className="w-full" onClick={handleSend}>
+                                        <Send className="mr-2 h-4 w-4" />
+                                        Send Message to {applicant.fullName}
+                                    </Button>
+                                </div>
+                            </Tabs>
+                        </DialogContent>
+                      </Dialog>
+
+                      {applicant.cvUrl && (
+                        <Button asChild variant="outline" className="w-full">
+                           <a href={applicant.cvUrl} target="_blank" rel="noopener noreferrer">
+                               <FileText className="mr-2 h-4 w-4" />
+                               View CV
+                           </a>
+                       </Button>
+                      )}
+                    </div>
                 </CardContent>
             </Card>
-
-            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
-                <TabsList className="grid w-full grid-cols-2">
-                    <TabsTrigger value="approval">Approval</TabsTrigger>
-                    <TabsTrigger value="rejection">Rejection</TabsTrigger>
-                </TabsList>
-                <TabsContent value="approval" />
-                <TabsContent value="rejection" />
-
-                <Card className="mt-4">
-                    <CardHeader>
-                    <CardTitle>Send Message</CardTitle>
-                    <CardDescription>Send a direct message to {applicant.fullName}.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                    <div className="space-y-2">
-                        <Label htmlFor="hr-account">From (HR Account)</Label>
-                        <Select>
-                        <SelectTrigger id="hr-account">
-                            <SelectValue placeholder="Select an HR account" />
-                        </SelectTrigger>
-                        <SelectContent>
-                            {mockHRAccounts.map(acc => (
-                            <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
-                            ))}
-                        </SelectContent>
-                        </Select>
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="subject">Subject</Label>
-                        <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
-                        <Label htmlFor="message">Message</Label>
-                        <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} rows={12} className="min-h-[250px]" />
-                    </div>
-                    <Button className="w-full" onClick={handleSend}>
-                        <Send className="mr-2 h-4 w-4" />
-                        Send Message to {applicant.fullName}
-                    </Button>
-                    </CardContent>
-                </Card>
-            </Tabs>
 
             <Card>
                 <CardHeader>
