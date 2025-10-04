@@ -1,0 +1,218 @@
+'use client';
+
+import * as React from 'react';
+import { useParams, notFound, useRouter } from 'next/navigation';
+import { mockApplicants, mockEmailHistory, mockHRAccounts } from '@/lib/data';
+import { Applicant, EmailHistory } from '@/lib/types';
+import { Button } from '@/components/ui/button';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Send, FileText, User, Briefcase, Mail, Phone, StickyNote } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/hooks/use-toast';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { DataTable } from '@/components/data-table';
+import { columns as historyColumns } from '@/app/(app)/history/components/columns';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+
+
+const approvalTemplate = {
+  subject: "Congratulations on Your Job Offer at HR Connect!",
+  body: "Dear {{name}},\n\nWe are thrilled to offer you the position of {{jobTitle}} at HR Connect. Your skills and experience stood out to our team, and we believe you will be a valuable asset.\n\nWe were very impressed during the interview process and are excited about the prospect of you joining our team.\n\nFurther details about your offer will be sent in a separate email. We look forward to welcoming you aboard!\n\nBest regards,\nThe HR Connect Team",
+};
+
+const rejectionTemplate = {
+  subject: "Update on Your Application for {{jobTitle}}",
+  body: "Dear {{name}},\n\nThank you for your interest in the {{jobTitle}} position at HR Connect and for taking the time to interview with our team.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the current needs of the role.\n\nThis was a difficult decision, as we met with many talented individuals. We appreciate you sharing your experience with us and wish you the best in your job search.\n\nSincerely,\nThe HR Connect Team",
+};
+
+export default function ApplicantDetailsPage() {
+  const params = useParams();
+  const router = useRouter();
+  const id = params.id as string;
+
+  const [subject, setSubject] = React.useState('');
+  const [message, setMessage] = React.useState('');
+
+  const applicant = mockApplicants.find((a) => a.id === id);
+
+  const handleTabChange = (tab: 'approval' | 'rejection') => {
+    if (!applicant) return;
+    const template = tab === 'approval' ? approvalTemplate : rejectionTemplate;
+    setSubject(template.subject.replace(/{{jobTitle}}/g, applicant.jobTitle));
+    setMessage(template.body.replace(/{{name}}/g, applicant.fullName).replace(/{{jobTitle}}/g, applicant.jobTitle));
+  };
+  
+  React.useEffect(() => {
+    handleTabChange('approval');
+  }, [applicant]);
+
+
+  if (!applicant) {
+    notFound();
+  }
+
+  const applicantHistory = mockEmailHistory.filter(
+    (h) => h.subject.includes(applicant.jobTitle) || h.subject.includes(applicant.fullName)
+  );
+
+  const getStatusClass = (status: Applicant['status']) => {
+    switch (status) {
+      case 'Approved':
+        return 'bg-green-500/20 text-green-700 dark:bg-green-500/10 dark:text-green-400 border-green-500/20';
+      case 'Pending':
+        return 'bg-yellow-500/20 text-yellow-700 dark:bg-yellow-500/10 dark:text-yellow-400 border-yellow-500/20';
+      case 'Rejected':
+        return 'bg-red-500/20 text-red-700 dark:bg-red-500/10 dark:text-red-400 border-red-500/20';
+    }
+  };
+
+  const handleSend = () => {
+    toast({
+      title: 'Message Sent (Mock)',
+      description: `Your message has been "sent" to ${applicant.fullName}.`,
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center gap-4">
+        <Button variant="outline" size="icon" onClick={() => router.back()}>
+          <ArrowLeft className="h-4 w-4" />
+        </Button>
+        <div>
+          <h1 className="text-3xl font-bold font-headline">{applicant.fullName}</h1>
+          <p className="text-muted-foreground">
+            Details for applicant ID: {applicant.id}
+          </p>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-1 space-y-6">
+            <Card>
+                <CardHeader>
+                    <CardTitle>Applicant Information</CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                    <div className="flex items-center gap-3">
+                        <User className="h-5 w-5 text-muted-foreground" />
+                        <span>{applicant.fullName}</span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <Mail className="h-5 w-5 text-muted-foreground" />
+                        <a href={`mailto:${applicant.email}`} className="text-primary hover:underline">{applicant.email}</a>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <Phone className="h-5 w-5 text-muted-foreground" />
+                        <span>{applicant.phone}</span>
+                    </div>
+                     <Separator />
+                    <div className="flex items-center gap-3">
+                        <Briefcase className="h-5 w-5 text-muted-foreground" />
+                        <span>Applying for <strong>{applicant.jobTitle}</strong></span>
+                    </div>
+                    <div className="flex items-center gap-3">
+                        <Badge className={getStatusClass(applicant.status)} variant="outline">{applicant.status}</Badge>
+                    </div>
+                    {applicant.notes && (
+                      <>
+                        <Separator />
+                        <div className="flex items-start gap-3">
+                            <StickyNote className="h-5 w-5 text-muted-foreground mt-1" />
+                            <p className="text-sm text-muted-foreground italic">{applicant.notes}</p>
+                        </div>
+                      </>
+                    )}
+                    {applicant.cvUrl && (
+                        <>
+                        <Separator />
+                         <Button asChild className="w-full">
+                            <a href={applicant.cvUrl} target="_blank" rel="noopener noreferrer">
+                                <FileText className="mr-2 h-4 w-4" />
+                                View CV
+                            </a>
+                        </Button>
+                        </>
+                    )}
+                </CardContent>
+            </Card>
+
+            <Card>
+                <CardHeader>
+                    <CardTitle>Email History</CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <DataTable
+                        columns={historyColumns}
+                        data={applicantHistory}
+                        filterColumnId='subject'
+                        filterPlaceholder='Filter history...'
+                    />
+                </CardContent>
+            </Card>
+        </div>
+
+        <div className="lg:col-span-2">
+           <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
+            <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="approval">Approval</TabsTrigger>
+                <TabsTrigger value="rejection">Rejection</TabsTrigger>
+            </TabsList>
+            <TabsContent value="approval" />
+            <TabsContent value="rejection" />
+
+            <Card className="mt-4">
+                <CardHeader>
+                <CardTitle>Send Message</CardTitle>
+                <CardDescription>Send a direct message to {applicant.fullName}.</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                <div className="space-y-2">
+                    <Label htmlFor="hr-account">From (HR Account)</Label>
+                    <Select>
+                    <SelectTrigger id="hr-account">
+                        <SelectValue placeholder="Select an HR account" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        {mockHRAccounts.map(acc => (
+                        <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
+                        ))}
+                    </SelectContent>
+                    </Select>
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="subject">Subject</Label>
+                    <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
+                </div>
+                <div className="space-y-2">
+                    <Label htmlFor="message">Message</Label>
+                    <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} rows={12} className="min-h-[250px]" />
+                </div>
+                <Button className="w-full" onClick={handleSend}>
+                    <Send className="mr-2 h-4 w-4" />
+                    Send Message to {applicant.fullName}
+                </Button>
+                </CardContent>
+            </Card>
+            </Tabs>
+        </div>
+      </div>
+    </div>
+  );
+}

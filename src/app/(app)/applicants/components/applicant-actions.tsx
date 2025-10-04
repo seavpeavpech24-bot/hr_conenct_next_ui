@@ -9,11 +9,22 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { MoreHorizontal, Edit, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react';
 import { Applicant } from '@/lib/types';
 import { PredictStatusDialog } from './predict-status-dialog';
+import { useState } from 'react';
+import Link from 'next/link';
 
-export function ApplicantActions({ applicant }: { applicant: Applicant }) {
+export function ApplicantActions({ 
+  applicant,
+  onEdit,
+  onDelete
+ }: { 
+  applicant: Applicant,
+  onEdit: (applicant: Applicant) => void,
+  onDelete: (applicantId: string) => void,
+}) {
+
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -24,7 +35,13 @@ export function ApplicantActions({ applicant }: { applicant: Applicant }) {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuLabel>Actions</DropdownMenuLabel>
-        <DropdownMenuItem>
+         <DropdownMenuItem asChild>
+          <Link href={`/applicants/${applicant.id}`}>
+            <Eye className="mr-2 h-4 w-4" />
+            View Details
+          </Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => onEdit(applicant)}>
           <Edit className="mr-2 h-4 w-4" />
           Edit
         </DropdownMenuItem>
@@ -32,7 +49,9 @@ export function ApplicantActions({ applicant }: { applicant: Applicant }) {
           <PredictStatusDialog applicant={applicant} />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
-        <DropdownMenuItem className="text-destructive focus:text-destructive focus:bg-destructive/10">
+        <DropdownMenuItem 
+          onClick={() => onDelete(applicant.id)}
+          className="text-destructive focus:text-destructive focus:bg-destructive/10">
           <Trash2 className="mr-2 h-4 w-4" />
           Delete
         </DropdownMenuItem>

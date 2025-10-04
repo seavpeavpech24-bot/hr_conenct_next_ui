@@ -5,7 +5,10 @@ import { Applicant } from '@/lib/types';
 import { Badge } from '@/components/ui/badge';
 import { ApplicantActions } from './applicant-actions';
 
-export const columns: ColumnDef<Applicant>[] = [
+export const getColumns = (
+    onEdit: (applicant: Applicant) => void,
+    onDelete: (applicantId: string) => void,
+): ColumnDef<Applicant>[] => [
   {
     accessorKey: 'fullName',
     header: 'Name',
@@ -44,7 +47,11 @@ export const columns: ColumnDef<Applicant>[] = [
     id: 'actions',
     cell: ({ row }) => {
       const applicant = row.original;
-      return <ApplicantActions applicant={applicant} />;
+      return <ApplicantActions 
+        applicant={applicant} 
+        onEdit={onEdit}
+        onDelete={onDelete}
+        />;
     },
   },
 ];

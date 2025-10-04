@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
+import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -36,44 +37,55 @@ const formSchema = z.object({
     message: 'Phone number must be at least 10 digits.',
   }),
   jobTitle: z.string({ required_error: 'Please select a job position.' }).min(1),
+  status: z.enum(['Pending', 'Approved', 'Rejected']),
   notes: z.string().optional(),
   cv: z.any().optional(),
 });
 
 type AddApplicantFormProps = {
+  applicantToEdit?: Applicant;
   onSuccess: (applicant: Applicant) => void;
   setOpen: (open: boolean) => void;
   jobPositions: JobPosition[];
 };
 
-export function AddApplicantForm({ onSuccess, setOpen, jobPositions }: AddApplicantFormProps) {
+export function AddApplicantForm({ applicantToEdit, onSuccess, setOpen, jobPositions }: AddApplicantFormProps) {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: applicantToEdit ? {
+      ...applicantToEdit,
+      notes: applicantToEdit.notes || '',
+    } : {
       fullName: '',
       email: '',
       phone: '',
       jobTitle: '',
+      status: 'Pending',
       notes: '',
     },
   });
 
+  const isEditMode = !!applicantToEdit;
+
+  useEffect(() => {
+    if (applicantToEdit) {
+      form.reset(applicantToEdit);
+    }
+  }, [applicantToEdit, form]);
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
-    // Mock adding applicant
-    const newApplicant: Applicant = {
-      id: new Date().toISOString(),
+    const applicantData: Applicant = {
+      id: isEditMode ? applicantToEdit.id : new Date().toISOString(),
       ...values,
-      status: 'Pending',
-      cvUrl: values.cv ? URL.createObjectURL(values.cv[0]) : undefined,
+      cvUrl: values.cv ? URL.createObjectURL(values.cv[0]) : applicantToEdit?.cvUrl,
     };
     
-    // Simulate async operation
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    onSuccess(newApplicant);
+    onSuccess(applicantData);
     toast({
-      title: 'Applicant Added',
-      description: `${values.fullName} has been added to the applicant list.`,
+      title: isEditMode ? 'Applicant Updated' : 'Applicant Added',
+      description: `${values.fullName}'s information has been ${isEditMode ? 'updated' : 'added'}.`,
     });
     setOpen(false);
   }
@@ -122,6 +134,7 @@ export function AddApplicantForm({ onSuccess, setOpen, jobPositions }: AddApplic
             )}
           />
         </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <FormField
           control={form.control}
           name="jobTitle"
@@ -146,6 +159,29 @@ export function AddApplicantForm({ onSuccess, setOpen, jobPositions }: AddApplic
             </FormItem>
           )}
         />
+         <FormField
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Status</FormLabel>
+                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                  <FormControl>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select a status" />
+                    </SelectTrigger>
+                  </FormControl>
+                  <SelectContent>
+                    <SelectItem value="Pending">Pending</SelectItem>
+                    <SelectItem value="Approved">Approved</SelectItem>
+                    <SelectItem value="Rejected">Rejected</SelectItem>
+                  </SelectContent>
+                </Select>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        </div>
         <FormField
           control={form.control}
           name="notes"
@@ -180,7 +216,7 @@ export function AddApplicantForm({ onSuccess, setOpen, jobPositions }: AddApplic
                     <div className="text-center">
                       <Upload className="mx-auto h-8 w-8 text-muted-foreground" />
                       <p className="mt-2 text-sm text-muted-foreground">
-                        Drag & drop or click to upload
+                        {applicantToEdit?.cvUrl ? 'Upload new CV to replace' : 'Drag & drop or click to upload'}
                       </p>
                     </div>
                   </div>
@@ -192,7 +228,7 @@ export function AddApplicantForm({ onSuccess, setOpen, jobPositions }: AddApplic
         />
         <div className="flex justify-end gap-2 pt-4">
             <Button type="button" variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-            <Button type="submit">Add Applicant</Button>
+            <Button type="submit">{isEditMode ? 'Save Changes' : 'Add Applicant'}</Button>
         </div>
       </form>
     </Form>
