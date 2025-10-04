@@ -1,0 +1,167 @@
+'use client';
+
+import * as React from 'react';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { mockApplicants, mockHRAccounts } from '@/lib/data';
+import { MultiSelect, type MultiSelectItem } from './components/multi-select';
+import { Send } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+
+const approvalTemplate = {
+  subject: "Congratulations on Your Job Offer at HR Connect!",
+  body: "Dear {{name}},\n\nWe are thrilled to offer you the position of {{jobTitle}} at HR Connect. Your skills and experience stood out to our team, and we believe you will be a valuable asset.\n\nWe were very impressed during the interview process and are excited about the prospect of you joining our team.\n\nFurther details about your offer will be sent in a separate email. We look forward to welcoming you aboard!\n\nBest regards,\nThe HR Connect Team",
+};
+
+const rejectionTemplate = {
+  subject: "Update on Your Application for {{jobTitle}}",
+  body: "Dear {{name}},\n\nThank you for your interest in the {{jobTitle}} position at HR Connect and for taking the time to interview with our team.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the current needs of the role.\n\nThis was a difficult decision, as we met with many talented individuals. We appreciate you sharing your experience with us and wish you the best in your job search.\n\nSincerely,\nThe HR Connect Team",
+};
+
+export default function MessagesPage() {
+  const [subject, setSubject] = React.useState('');
+  const [message, setMessage] = React.useState('');
+  const [selectedApplicants, setSelectedApplicants] = React.useState<string[]>([]);
+
+  const applicantOptions: MultiSelectItem[] = mockApplicants.map(a => ({
+    value: a.id,
+    label: a.fullName,
+  }));
+
+  const handleTabChange = (tab: 'approval' | 'rejection') => {
+    const template = tab === 'approval' ? approvalTemplate : rejectionTemplate;
+    setSubject(template.subject);
+    setMessage(template.body);
+  };
+
+  React.useEffect(() => {
+    handleTabChange('approval');
+  }, []);
+  
+  const getPreview = () => {
+    if (selectedApplicants.length === 0) return message;
+    const applicant = mockApplicants.find(a => a.id === selectedApplicants[0]);
+    if (!applicant) return message;
+
+    return message
+      .replace(/{{name}}/g, applicant.fullName)
+      .replace(/{{jobTitle}}/g, applicant.jobTitle);
+  };
+  
+  const handleSend = () => {
+    if (selectedApplicants.length === 0) {
+      toast({
+        variant: 'destructive',
+        title: 'No Recipients',
+        description: 'Please select at least one applicant to send the message to.',
+      });
+      return;
+    }
+    
+    toast({
+      title: 'Messages Sent (Mock)',
+      description: `Your message has been "sent" to ${selectedApplicants.length} applicant(s).`,
+    });
+  }
+
+  return (
+    <div className="space-y-6">
+      <div>
+        <h1 className="text-3xl font-bold font-headline">Messages</h1>
+        <p className="text-muted-foreground">
+          Compose and send emails to applicants.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="approval">Approval</TabsTrigger>
+            <TabsTrigger value="rejection">Rejection</TabsTrigger>
+          </TabsList>
+          <TabsContent value="approval" />
+          <TabsContent value="rejection" />
+
+          <Card className="mt-4">
+            <CardHeader>
+              <CardTitle>Compose Message</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="hr-account">From (HR Account)</Label>
+                <Select>
+                  <SelectTrigger id="hr-account">
+                    <SelectValue placeholder="Select an HR account" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {mockHRAccounts.map(acc => (
+                      <SelectItem key={acc.id} value={acc.id}>{acc.email}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+               <div className="space-y-2">
+                <Label htmlFor="applicants">To (Applicants)</Label>
+                <MultiSelect
+                  options={applicantOptions}
+                  selected={selectedApplicants}
+                  onChange={setSelectedApplicants}
+                  placeholder="Select applicants..."
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="subject">Subject</Label>
+                <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="message">Message</Label>
+                <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} rows={12} className="min-h-[250px]" />
+              </div>
+              <Button className="w-full" onClick={handleSend}>
+                <Send className="mr-2 h-4 w-4" />
+                Send Messages
+              </Button>
+            </CardContent>
+          </Card>
+        </Tabs>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Live Preview</CardTitle>
+            <CardDescription>
+              This is how the email will look for the first selected applicant.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="p-4 border rounded-lg bg-muted/20 space-y-4">
+              <div className="space-y-1">
+                 <p className="text-sm font-semibold">{subject.replace(/{{jobTitle}}/g, selectedApplicants.length > 0 ? (mockApplicants.find(a => a.id === selectedApplicants[0])?.jobTitle || 'the Position') : 'the Position')}</p>
+                 <p className="text-sm text-muted-foreground">To: {selectedApplicants.length > 0 ? (mockApplicants.find(a => a.id === selectedApplicants[0])?.email || '') : ''}</p>
+              </div>
+              <div className="border-t pt-4">
+                <p className="whitespace-pre-wrap text-sm">{getPreview()}</p>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,26 @@
+export type Applicant = {
+  id: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  jobTitle: string;
+  status: 'Pending' | 'Approved' | 'Rejected';
+  notes: string;
+  cvUrl?: string;
+  cvText?: string;
+};
+
+export type HRAccount = {
+  id: string;
+  email: string;
+  appPassword?: string;
+};
+
+export type EmailHistory = {
+  id: string;
+  date: string;
+  hrAccount: string;
+  type: 'Approval' | 'Rejection';
+  subject: string;
+  recipientsCount: number;
+};

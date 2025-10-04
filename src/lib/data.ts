@@ -1,0 +1,92 @@
+import type { Applicant, HRAccount, EmailHistory } from './types';
+
+export const mockApplicants: Applicant[] = [
+  {
+    id: '1',
+    fullName: 'Alice Johnson',
+    email: 'alice.j@example.com',
+    phone: '123-456-7890',
+    jobTitle: 'Frontend Developer',
+    status: 'Approved',
+    notes: 'Strong portfolio, great interview.',
+    cvText: 'Experienced Frontend Developer with 5 years in React and Next.js. Skilled in Tailwind CSS and TypeScript.'
+  },
+  {
+    id: '2',
+    fullName: 'Bob Williams',
+    email: 'bob.w@example.com',
+    phone: '234-567-8901',
+    jobTitle: 'Backend Developer',
+    status: 'Pending',
+    notes: 'Needs second interview.',
+    cvText: 'Backend engineer specializing in Node.js, Python, and cloud infrastructure on AWS and GCP.'
+  },
+  {
+    id: '3',
+    fullName: 'Charlie Brown',
+    email: 'charlie.b@example.com',
+    phone: '345-678-9012',
+    jobTitle: 'UI/UX Designer',
+    status: 'Rejected',
+    notes: 'Portfolio not aligned with our style.',
+    cvText: 'Creative UI/UX designer with a passion for user-centered design principles and a strong background in Figma and Adobe XD.'
+  },
+    {
+    id: '4',
+    fullName: 'Diana Prince',
+    email: 'diana.p@example.com',
+    phone: '456-789-0123',
+    jobTitle: 'Project Manager',
+    status: 'Pending',
+    notes: 'Good experience, checking references.',
+    cvText: 'Certified Project Manager (PMP) with over 8 years of experience leading cross-functional teams to deliver complex projects on time and within budget.'
+  },
+  {
+    id: '5',
+    fullName: 'Ethan Hunt',
+    email: 'ethan.h@example.com',
+    phone: '567-890-1234',
+    jobTitle: 'DevOps Engineer',
+    status: 'Approved',
+    notes: 'Excellent technical skills in CI/CD and Kubernetes.',
+    cvText: 'DevOps professional with expertise in containerization using Docker, orchestration with Kubernetes, and building robust CI/CD pipelines with Jenkins and GitLab CI.'
+  }
+];
+
+export const mockHRAccounts: HRAccount[] = [
+  {
+    id: 'hr1',
+    email: 'hr.primary@hrconnect.com',
+  },
+  {
+    id: 'hr2',
+    email: 'recruitment@hrconnect.com',
+  },
+];
+
+export const mockEmailHistory: EmailHistory[] = [
+  {
+    id: 'hist1',
+    date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    hrAccount: 'hr.primary@hrconnect.com',
+    type: 'Rejection',
+    subject: 'Update on your application for UI/UX Designer',
+    recipientsCount: 1,
+  },
+  {
+    id: 'hist2',
+    date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    hrAccount: 'recruitment@hrconnect.com',
+    type: 'Approval',
+    subject: 'Offer for Frontend Developer Position',
+    recipientsCount: 1,
+  },
+    {
+    id: 'hist3',
+    date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    hrAccount: 'recruitment@hrconnect.com',
+    type: 'Approval',
+    subject: 'Welcome to the Team!',
+    recipientsCount: 1,
+  },
+];
