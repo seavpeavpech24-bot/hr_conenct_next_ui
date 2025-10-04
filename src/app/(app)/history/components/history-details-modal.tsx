@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -7,6 +8,8 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Separator } from '@/components/ui/separator';
 import { EmailHistory } from '@/lib/types';
 import { format } from 'date-fns';
 
@@ -31,28 +34,40 @@ export function HistoryDetailsModal({ historyItem, isOpen, onClose }: HistoryDet
         </DialogHeader>
         <div className="space-y-4 py-4 text-sm">
           <div className="flex">
-            <strong className="w-28">Date:</strong>
+            <strong className="w-28 shrink-0">Date:</strong>
             <span>{formattedDate}</span>
           </div>
           <div className="flex">
-            <strong className="w-28">From:</strong>
+            <strong className="w-28 shrink-0">From:</strong>
             <span>{historyItem.hrAccount}</span>
           </div>
           <div className="flex">
-            <strong className="w-28">Type:</strong>
+            <strong className="w-28 shrink-0">Type:</strong>
             <span>{historyItem.type}</span>
           </div>
           <div className="flex">
-            <strong className="w-28">Subject:</strong>
-            <span>{historyItem.subject}</span>
+            <strong className="w-28 shrink-0">Subject:</strong>
+            <span className="flex-1">{historyItem.subject}</span>
           </div>
-          <div className="flex">
-            <strong className="w-28">Recipients:</strong>
-            <span>{historyItem.recipientsCount}</span>
+          
+          <Separator />
+
+           <div className="space-y-2">
+            <strong>Recipients ({historyItem.recipientsCount}):</strong>
+            <ScrollArea className="h-24">
+                <div className="space-y-1 pr-4">
+                    {historyItem.recipients.map(recipient => (
+                        <div key={recipient.id} className="p-2 border rounded-md bg-muted/50 text-xs">
+                            {recipient.name}
+                        </div>
+                    ))}
+                </div>
+            </ScrollArea>
           </div>
+
            <div className="space-y-2">
             <strong>Message Body:</strong>
-            <div className="p-4 border rounded-lg bg-muted/50 h-64 overflow-y-auto whitespace-pre-wrap">
+            <div className="p-4 border rounded-lg bg-muted/50 h-48 overflow-y-auto whitespace-pre-wrap">
                 <p>
                     (Mock message body would be displayed here for the "{historyItem.subject}" email.)
                 </p>

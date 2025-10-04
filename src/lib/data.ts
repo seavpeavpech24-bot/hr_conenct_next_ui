@@ -1,3 +1,4 @@
+
 import type { Applicant, HRAccount, EmailHistory, JobPosition } from './types';
 
 export const mockApplicants: Applicant[] = [
@@ -63,6 +64,7 @@ export const mockHRAccounts: HRAccount[] = [
     id: 'hr1',
     email: 'hr.primary@techcorp.com',
     companyName: 'TechCorp',
+    appPassword: 'supersecretpassword',
   },
   {
     id: 'hr2',
@@ -77,7 +79,8 @@ export const mockEmailHistory: EmailHistory[] = [
     date: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
     hrAccount: 'hr.primary@techcorp.com',
     type: 'Rejection',
-    subject: 'Update on your application for UI/UX Designer',
+    subject: 'Update on your application for UI/UX Designer, Charlie Brown',
+    recipients: [{ id: '3', name: 'Charlie Brown' }],
     recipientsCount: 1,
     jobTitle: 'UI/UX Designer',
   },
@@ -86,7 +89,8 @@ export const mockEmailHistory: EmailHistory[] = [
     date: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     hrAccount: 'recruitment@innovatech.com',
     type: 'Approval',
-    subject: 'Offer for Frontend Developer Position',
+    subject: 'Congratulations on Your Job Offer for Frontend Developer, Alice Johnson!',
+    recipients: [{ id: '1', name: 'Alice Johnson' }],
     recipientsCount: 1,
     jobTitle: 'Frontend Developer',
   },
@@ -95,16 +99,18 @@ export const mockEmailHistory: EmailHistory[] = [
     date: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
     hrAccount: 'hr.primary@techcorp.com',
     type: 'Interview',
-    subject: 'Invitation to Interview for Backend Developer',
+    subject: 'Invitation to Interview for Backend Developer, Bob Williams at TechCorp',
+    recipients: [{ id: '2', name: 'Bob Williams' }],
     recipientsCount: 1,
     jobTitle: 'Backend Developer',
   },
-    {
-    id: 'hist3',
+  {
+    id: 'hist4',
     date: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
     hrAccount: 'recruitment@innovatech.com',
     type: 'Approval',
-    subject: 'Welcome to the Team!',
+    subject: 'Congratulations on Your Job Offer for DevOps Engineer, Ethan Hunt!',
+    recipients: [{ id: '5', name: 'Ethan Hunt' }],
     recipientsCount: 1,
     jobTitle: 'DevOps Engineer',
   },

@@ -1,3 +1,4 @@
+
 export type ApplicantStatus = 'Pending' | 'Approved' | 'Rejected' | 'Interviewing';
 
 export type Applicant = {
@@ -25,6 +26,7 @@ export type EmailHistory = {
   hrAccount: string;
   type: 'Approval' | 'Rejection' | 'Interview';
   subject: string;
+  recipients: { id: string; name: string }[];
   recipientsCount: number;
   jobTitle: string;
 };
