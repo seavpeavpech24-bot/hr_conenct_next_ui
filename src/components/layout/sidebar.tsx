@@ -27,7 +27,6 @@ const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/applicants', icon: Users, label: 'Applicants' },
   { href: '/messages', icon: Mail, label: 'Messages' },
-  { href: '/settings/hr-accounts', icon: Briefcase, label: 'HR Accounts' },
   { href: '/history', icon: History, label: 'History' },
 ];
 
@@ -75,7 +74,7 @@ export function AppSidebar() {
                 isActive={pathname.startsWith('/settings')}
                 tooltip="Settings"
               >
-                <Link href="/settings/hr-accounts">
+                <Link href="/settings/profile">
                   <Settings />
                   <span>Settings</span>
                 </Link>
