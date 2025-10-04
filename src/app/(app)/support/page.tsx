@@ -1,3 +1,4 @@
+
 'use client';
 
 import {
@@ -35,6 +36,10 @@ const faqItems = [
 ];
 
 export default function SupportPage() {
+  const emailSubject = "Support Request from HR Connect";
+  const emailBody = "Hello, I'm using HR Connect and have a question.\n\nPlease describe your inquiry below:\n\n";
+  const mailtoLink = `mailto:seavpeavpech24@gmail.com?subject=${encodeURIComponent(emailSubject)}&body=${encodeURIComponent(emailBody)}`;
+
   return (
     <div className="space-y-8">
       <div>
@@ -192,7 +197,7 @@ export default function SupportPage() {
                <div className="space-y-2 text-sm">
                 <div className="flex items-center gap-3">
                     <Mail className="h-4 w-4 text-muted-foreground" />
-                    <a href="mailto:seavpeavpech24@gmail.com" className="text-primary hover:underline">
+                    <a href={mailtoLink} className="text-primary hover:underline">
                       seavpeavpech24@gmail.com
                     </a>
                 </div>
