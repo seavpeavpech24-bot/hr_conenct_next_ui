@@ -31,7 +31,7 @@ const rejectionTemplate = {
 
 const interviewTemplate = {
   subject: "Invitation to Interview for {{jobTitle}}",
-  body: "Dear {{name}},\n\nThank you for your application for the {{jobTitle}} position at {{companyName}}. We were impressed with your background and would like to invite you for an interview to discuss your qualifications further.\n\nPlease let us know what times work best for you in the coming week. We look forward to speaking with you.\n\nBest regards,\nThe Hiring Team at {{companyName}}",
+  body: "Dear {{name}},\n\nThank you for your application for the {{jobTitle}} position at {{companyName}}. We were impressed with your background and would like to invite you for an interview to discuss your qualifications further.\n\nHere are the details for the interview:\nDate: {{interviewDate}}\nTime: {{interviewTime}}\nLocation: {{interviewLocation}}\n\nPlease let us know if this time works for you. We look forward to speaking with you.\n\nBest regards,\nThe Hiring Team at {{companyName}}",
 };
 
 // For now, we'll assume a logged in user from a specific company
@@ -45,6 +45,10 @@ export default function MessagesPage() {
   const [message, setMessage] = React.useState('');
   const [selectedApplicants, setSelectedApplicants] = React.useState<string[]>([]);
   const [activeTab, setActiveTab] = React.useState<MessageTab>('approval');
+
+  const [interviewDate, setInterviewDate] = React.useState('');
+  const [interviewTime, setInterviewTime] = React.useState('');
+  const [interviewLocation, setInterviewLocation] = React.useState('');
 
   const applicantOptions: MultiSelectItem[] = applicants.map(a => ({
     value: a.id,
@@ -66,22 +70,45 @@ export default function MessagesPage() {
             break;
     }
     setSubject(template.subject);
-    setMessage(template.body);
+    
+    let body = template.body.replace(/{{companyName}}/g, loggedInCompany);
+    if (tab === 'interview') {
+        body = body.replace('{{interviewDate}}', interviewDate || '[Date]')
+                   .replace('{{interviewTime}}', interviewTime || '[Time]')
+                   .replace('{{interviewLocation}}', interviewLocation || '[Location]');
+    }
+    setMessage(body);
   };
-
+  
   React.useEffect(() => {
     handleTabChange('approval');
   }, []);
+
+  React.useEffect(() => {
+    // Update preview if interview details change
+    if (activeTab === 'interview') {
+      handleTabChange('interview');
+    }
+  }, [interviewDate, interviewTime, interviewLocation, selectedApplicants]);
   
   const getPreview = () => {
     if (selectedApplicants.length === 0) return message.replace(/{{companyName}}/g, loggedInCompany);
     const applicant = applicants.find(a => a.id === selectedApplicants[0]);
     if (!applicant) return message.replace(/{{companyName}}/g, loggedInCompany);
 
-    return message
+    let previewBody = message
       .replace(/{{name}}/g, applicant.fullName)
       .replace(/{{jobTitle}}/g, applicant.jobTitle)
       .replace(/{{companyName}}/g, loggedInCompany);
+    
+    if (activeTab === 'interview') {
+        previewBody = previewBody
+            .replace('{{interviewDate}}', interviewDate || '[Date]')
+            .replace('{{interviewTime}}', interviewTime || '[Time]')
+            .replace('{{interviewLocation}}', interviewLocation || '[Location]');
+    }
+      
+    return previewBody;
   };
   
   const handleSend = () => {
@@ -151,6 +178,22 @@ export default function MessagesPage() {
                   placeholder="Select applicants..."
                 />
               </div>
+              {activeTab === 'interview' && (
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="space-y-2">
+                        <Label htmlFor="interviewDate">Interview Date</Label>
+                        <Input id="interviewDate" type="date" value={interviewDate} onChange={e => setInterviewDate(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="interviewTime">Interview Time</Label>
+                        <Input id="interviewTime" type="time" value={interviewTime} onChange={e => setInterviewTime(e.target.value)} />
+                    </div>
+                    <div className="space-y-2">
+                        <Label htmlFor="interviewLocation">Location / URL</Label>
+                        <Input id="interviewLocation" placeholder="e.g., Google Meet link" value={interviewLocation} onChange={e => setInterviewLocation(e.target.value)} />
+                    </div>
+                </div>
+              )}
               <div className="space-y-2">
                 <Label htmlFor="subject">Subject</Label>
                 <Input id="subject" value={subject} onChange={e => setSubject(e.target.value)} />
