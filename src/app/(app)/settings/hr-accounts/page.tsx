@@ -122,7 +122,15 @@ export default function HRAccountsPage() {
               <Info className="h-4 w-4" />
               <AlertTitle>Set Your App Password</AlertTitle>
               <AlertDescription>
-                To send emails, you must generate a 16-character Google App Password for your Gmail account and enter it here. Leave this field blank to keep your existing password.
+                To send emails, you must generate a 16-character Google App Password. Leave this field blank to keep your existing password. See the{' '}
+                <a 
+                    href="https://support.google.com/accounts/answer/185833" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="font-semibold text-primary underline hover:text-primary/80"
+                >
+                    support page
+                </a> for help.
               </AlertDescription>
             </Alert>
             <FormField
