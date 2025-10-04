@@ -8,7 +8,7 @@ import {
 } from '@/components/ui/accordion';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
-import { HelpCircle, UserPlus, Send, Settings, KeyRound, LifeBuoy } from 'lucide-react';
+import { HelpCircle, UserPlus, Send, Settings, KeyRound, LifeBuoy, Mail, MessageSquare } from 'lucide-react';
 import Link from 'next/link';
 
 const faqItems = [
@@ -182,13 +182,27 @@ export default function SupportPage() {
                 Contact the developer for personalized support.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="space-y-4">
               <Alert>
                 <AlertTitle>Support Fee</AlertTitle>
                 <AlertDescription>
                   For personalized support or to report a bug, please note that a fee of <strong>$5</strong> will be charged for this service.
                 </AlertDescription>
               </Alert>
+               <div className="space-y-2 text-sm">
+                <div className="flex items-center gap-3">
+                    <Mail className="h-4 w-4 text-muted-foreground" />
+                    <a href="mailto:seavpeavpech24@gmail.com" className="text-primary hover:underline">
+                      seavpeavpech24@gmail.com
+                    </a>
+                </div>
+                <div className="flex items-center gap-3">
+                    <MessageSquare className="h-4 w-4 text-muted-foreground" />
+                    <a href="https://wa.me/85516700896" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                        +855 16 700 896
+                    </a>
+                </div>
+               </div>
             </CardContent>
           </Card>
         </div>
