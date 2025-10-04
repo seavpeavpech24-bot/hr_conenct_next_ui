@@ -12,6 +12,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Separator } from '@/components/ui/separator';
 import { EmailHistory } from '@/lib/types';
 import { format } from 'date-fns';
+import { User, Building } from 'lucide-react';
 
 type HistoryDetailsModalProps = {
   historyItem: EmailHistory;
@@ -39,7 +40,17 @@ export function HistoryDetailsModal({ historyItem, isOpen, onClose }: HistoryDet
           </div>
           <div className="flex">
             <strong className="w-28 shrink-0">From:</strong>
-            <span>{historyItem.hrAccount}</span>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2">
+                <User className="h-4 w-4 text-muted-foreground" />
+                <span>{historyItem.hrAccountName}</span>
+              </div>
+               <div className="flex items-center gap-2 text-muted-foreground">
+                <Building className="h-4 w-4" />
+                <span>{historyItem.companyName}</span>
+              </div>
+              <span className="text-xs text-muted-foreground">{historyItem.hrAccount}</span>
+            </div>
           </div>
           <div className="flex">
             <strong className="w-28 shrink-0">Type:</strong>
@@ -58,7 +69,7 @@ export function HistoryDetailsModal({ historyItem, isOpen, onClose }: HistoryDet
                 <div className="space-y-1 pr-4">
                     {historyItem.recipients.map(recipient => (
                         <div key={recipient.id} className="p-2 border rounded-md bg-muted/50 text-xs">
-                            {recipient.name}
+                           <p className="font-medium">{recipient.name}</p>
                         </div>
                     ))}
                 </div>

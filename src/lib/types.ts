@@ -24,6 +24,8 @@ export type EmailHistory = {
   id: string;
   date: string;
   hrAccount: string;
+  hrAccountName: string;
+  companyName: string;
   type: 'Approval' | 'Rejection' | 'Interview';
   subject: string;
   recipients: { id: string; name: string }[];
