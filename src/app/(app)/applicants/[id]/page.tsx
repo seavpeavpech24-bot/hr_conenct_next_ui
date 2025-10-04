@@ -42,6 +42,11 @@ const rejectionTemplate = {
   body: "Dear {{name}},\n\nThank you for your interest in the {{jobTitle}} position and for taking the time to interview with our team.\n\nAfter careful consideration, we have decided to move forward with other candidates whose qualifications more closely match the current needs of the role.\n\nThis was a difficult decision, as we met with many talented individuals. We appreciate you sharing your experience with us and wish you the best in your job search.\n\nSincerely,\nThe Hiring Team",
 };
 
+const interviewTemplate = {
+  subject: "Invitation to Interview for {{jobTitle}}, {{name}}",
+  body: "Dear {{name}},\n\nThank you for your application for the {{jobTitle}} position. We were impressed with your background and would like to invite you for an interview to discuss your qualifications further.\n\nPlease let us know what times work best for you in the coming week. We look forward to speaking with you.\n\nBest regards,\nThe Hiring Team",
+};
+
 export default function ApplicantDetailsPage() {
   const params = useParams();
   const router = useRouter();
@@ -53,9 +58,20 @@ export default function ApplicantDetailsPage() {
 
   const applicant = mockApplicants.find((a) => a.id === id);
 
-  const handleTabChange = (tab: 'approval' | 'rejection') => {
+  const handleTabChange = (tab: 'approval' | 'rejection' | 'interview') => {
     if (!applicant) return;
-    const template = tab === 'approval' ? approvalTemplate : rejectionTemplate;
+    let template;
+    switch (tab) {
+        case 'approval':
+            template = approvalTemplate;
+            break;
+        case 'rejection':
+            template = rejectionTemplate;
+            break;
+        case 'interview':
+            template = interviewTemplate;
+            break;
+    }
     setSubject(template.subject.replace('{{jobTitle}}', applicant.jobTitle).replace('{{name}}', applicant.fullName));
     setMessage(template.body.replace(/{{name}}/g, applicant.fullName).replace(/{{jobTitle}}/g, applicant.jobTitle));
   };
@@ -158,13 +174,15 @@ export default function ApplicantDetailsPage() {
                                     Compose and send a direct message. Select a template or write a custom one.
                                 </DialogDescription>
                             </DialogHeader>
-                            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection')}>
-                                <TabsList className="grid w-full grid-cols-2">
+                            <Tabs defaultValue="approval" className="w-full" onValueChange={(value) => handleTabChange(value as 'approval' | 'rejection' | 'interview')}>
+                                <TabsList className="grid w-full grid-cols-3">
                                     <TabsTrigger value="approval">Approval Template</TabsTrigger>
                                     <TabsTrigger value="rejection">Rejection Template</TabsTrigger>
+                                    <TabsTrigger value="interview">Interview Template</TabsTrigger>
                                 </TabsList>
                                 <TabsContent value="approval" />
                                 <TabsContent value="rejection" />
+                                <TabsContent value="interview" />
 
                                 <div className="mt-4 space-y-4">
                                     <div className="space-y-2">
