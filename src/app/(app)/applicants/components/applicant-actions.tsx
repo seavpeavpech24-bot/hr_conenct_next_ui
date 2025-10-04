@@ -11,8 +11,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { MoreHorizontal, Edit, Trash2, Eye } from 'lucide-react';
 import { Applicant } from '@/lib/types';
-import { PredictStatusDialog } from './predict-status-dialog';
-import { useState } from 'react';
 import Link from 'next/link';
 
 export function ApplicantActions({ 
@@ -44,9 +42,6 @@ export function ApplicantActions({
         <DropdownMenuItem onClick={() => onEdit(applicant)}>
           <Edit className="mr-2 h-4 w-4" />
           Edit
-        </DropdownMenuItem>
-        <DropdownMenuItem className="p-0">
-          <PredictStatusDialog applicant={applicant} />
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem 

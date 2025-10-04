@@ -10,7 +10,6 @@ import {
   CardContent,
   CardHeader,
   CardTitle,
-  CardDescription,
 } from '@/components/ui/card';
 import {
   Dialog,
@@ -21,7 +20,7 @@ import {
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Send, FileText, User, Briefcase, Mail, Phone, StickyNote, Wand2 } from 'lucide-react';
+import { ArrowLeft, Send, FileText, User, Briefcase, Mail, Phone, StickyNote } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
@@ -31,10 +30,6 @@ import { DataTable } from '@/components/data-table';
 import { columns as historyColumns } from '@/app/(app)/history/components/columns';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { mockEmailHistory } from '@/lib/data';
-import { PredictStatusDialog } from '../components/predict-status-dialog';
-import { PredictApplicantStatusOutput } from '@/ai/flows/predict-applicant-status';
-import { Skeleton } from '@/components/ui/skeleton';
-import { predictApplicantStatus } from '@/ai/flows/predict-applicant-status';
 
 
 const approvalTemplate = {
@@ -70,9 +65,6 @@ export default function ApplicantDetailsPage() {
   const [interviewTime, setInterviewTime] = React.useState('');
   const [interviewLocation, setInterviewLocation] = React.useState('');
   
-  const [prediction, setPrediction] = React.useState<PredictApplicantStatusOutput | null>(null);
-  const [isPredicting, setIsPredicting] = React.useState(false);
-
   const applicant = applicants.find((a) => a.id === id);
 
   type MessageTemplate = 'approval' | 'rejection' | 'interview';
@@ -120,35 +112,6 @@ export default function ApplicantDetailsPage() {
     notFound();
   }
   
-  const handlePredict = async () => {
-    setIsPredicting(true);
-    setPrediction(null);
-    try {
-      const result = await predictApplicantStatus({
-        fullName: applicant.fullName,
-        email: applicant.email,
-        phone: applicant.phone,
-        jobTitle: applicant.jobTitle,
-        notes: applicant.notes,
-        cvText: applicant.cvText || 'CV not provided.',
-      });
-      setPrediction(result);
-      toast({
-        title: 'Prediction Complete',
-        description: 'The AI has finished analyzing the applicant.',
-      });
-    } catch (error) {
-      console.error('Prediction failed:', error);
-      toast({
-        variant: 'destructive',
-        title: 'Prediction Failed',
-        description: 'Could not get a prediction from the AI model.',
-      });
-    } finally {
-      setIsPredicting(false);
-    }
-  };
-
   const applicantHistory = mockEmailHistory.filter(
     (h) => h.subject.includes(applicant.fullName)
   );
@@ -189,7 +152,7 @@ export default function ApplicantDetailsPage() {
       </div>
       
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
-        <div className="lg:col-span-2 space-y-6">
+        <div className="lg:col-span-3 space-y-6">
             <Card>
                 <CardHeader>
                     <CardTitle>Applicant Information</CardTitle>
@@ -299,9 +262,6 @@ export default function ApplicantDetailsPage() {
             <Card>
                 <CardHeader>
                     <CardTitle>Email History</CardTitle>
-                    <CardDescription>
-                        A log of all emails sent to {applicant.fullName}.
-                    </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <DataTable
@@ -311,58 +271,7 @@ export default function ApplicantDetailsPage() {
                 </CardContent>
             </Card>
         </div>
-
-        <div className="lg:col-span-1 space-y-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>AI Prediction</CardTitle>
-                <CardDescription>
-                  Use AI to predict the applicant's status based on their profile.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {isPredicting && (
-                  <div className="space-y-2">
-                    <Skeleton className="h-6 w-1/2" />
-                    <Skeleton className="h-10 w-full" />
-                  </div>
-                )}
-                {prediction && !isPredicting && (
-                  <div>
-                    <h3 className="font-semibold text-lg mb-2">
-                      Predicted Status:{" "}
-                      <span
-                        className={
-                          prediction.predictedStatus === "Approved"
-                            ? "text-green-500"
-                            : prediction.predictedStatus === "Rejected"
-                            ? "text-red-500"
-                            : "text-yellow-500"
-                        }
-                      >
-                        {prediction.predictedStatus}
-                      </span>
-                    </h3>
-                    <p className="text-sm text-muted-foreground">
-                      {prediction.reason}
-                    </p>
-                  </div>
-                )}
-                {!prediction && !isPredicting && (
-                    <p className="text-sm text-muted-foreground">Click the button to get an AI prediction.</p>
-                )}
-              </CardContent>
-                <CardContent>
-                 <Button onClick={handlePredict} disabled={isPredicting} className="w-full">
-                    <Wand2 className="mr-2 h-4 w-4" />
-                    {isPredicting ? 'Analyzing...' : prediction ? 'Re-run Prediction' : 'Predict Status'}
-                </Button>
-                </CardContent>
-            </Card>
-        </div>
       </div>
     </div>
   );
 }
-
-    
