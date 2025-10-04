@@ -199,7 +199,7 @@ export default function SupportPage() {
                 <div className="flex items-center gap-3">
                     <MessageSquare className="h-4 w-4 text-muted-foreground" />
                     <a href="https://wa.me/85516700896" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                        +855 16 700 896
+                        Message on WhatsApp
                     </a>
                 </div>
                </div>
