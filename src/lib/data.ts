@@ -79,6 +79,7 @@ export const mockEmailHistory: EmailHistory[] = [
     type: 'Rejection',
     subject: 'Update on your application for UI/UX Designer',
     recipientsCount: 1,
+    jobTitle: 'UI/UX Designer',
   },
   {
     id: 'hist2',
@@ -87,6 +88,7 @@ export const mockEmailHistory: EmailHistory[] = [
     type: 'Approval',
     subject: 'Offer for Frontend Developer Position',
     recipientsCount: 1,
+    jobTitle: 'Frontend Developer',
   },
   {
     id: 'hist3',
@@ -95,6 +97,7 @@ export const mockEmailHistory: EmailHistory[] = [
     type: 'Interview',
     subject: 'Invitation to Interview for Backend Developer',
     recipientsCount: 1,
+    jobTitle: 'Backend Developer',
   },
     {
     id: 'hist3',
@@ -103,6 +106,7 @@ export const mockEmailHistory: EmailHistory[] = [
     type: 'Approval',
     subject: 'Welcome to the Team!',
     recipientsCount: 1,
+    jobTitle: 'DevOps Engineer',
   },
 ];
 

@@ -26,6 +26,7 @@ export type EmailHistory = {
   type: 'Approval' | 'Rejection' | 'Interview';
   subject: string;
   recipientsCount: number;
+  jobTitle: string;
 };
 
 export type JobPosition = {

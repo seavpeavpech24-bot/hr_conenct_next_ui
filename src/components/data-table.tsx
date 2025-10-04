@@ -25,16 +25,12 @@ import { Input } from '@/components/ui/input';
 interface DataTableProps<TData, TValue> {
   columns: ColumnDef<TData, TValue>[];
   data: TData[];
-  filterColumnId?: string;
-  filterPlaceholder?: string;
   onRowClick?: (row: TData) => void;
 }
 
 export function DataTable<TData, TValue>({
   columns,
   data,
-  filterColumnId,
-  filterPlaceholder,
   onRowClick,
 }: DataTableProps<TData, TValue>) {
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
@@ -55,18 +51,6 @@ export function DataTable<TData, TValue>({
 
   return (
     <div>
-        {filterColumnId && (
-         <div className="flex items-center py-4">
-            <Input
-              placeholder={filterPlaceholder || `Filter...`}
-              value={(table.getColumn(filterColumnId)?.getFilterValue() as string) ?? ""}
-              onChange={(event) =>
-                table.getColumn(filterColumnId)?.setFilterValue(event.target.value)
-              }
-              className="max-w-sm"
-            />
-          </div>
-        )}
       <div className="rounded-md border">
         <Table>
           <TableHeader>
