@@ -18,6 +18,9 @@ function Layout({ children }: { children: React.ReactNode }) {
             <main className="flex-1 overflow-y-auto p-4 md:p-6 lg:p-8">
                 {children}
             </main>
+            <footer className="p-4 text-center text-xs text-muted-foreground">
+                DEVELOPED BY SEAVPEAV PECH
+            </footer>
           </SidebarInset>
         </SidebarProvider>
     )
