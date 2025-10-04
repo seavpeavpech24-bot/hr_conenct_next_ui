@@ -112,7 +112,7 @@ export default function SupportPage() {
                         Click <strong>Select app</strong> and choose "Other (Custom name)".
                     </li>
                      <li>
-                        Enter a name you'll remember, like "HR Connect App", and click <strong>GENERATE</strong>.
+                        Enter a name you'll remember, like "HR Connect App", and click <strong>CREATE</strong>.
                     </li>
                      <li>
                         The App Password is the 16-character code in the yellow bar. Copy this code without the spaces.
